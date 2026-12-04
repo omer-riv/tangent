@@ -1,0 +1,258 @@
+{
+ "games": {
+  "d1": [
+   {
+    "pid": "example-3-d1",
+    "game": "d1",
+    "won": false,
+    "jumps": 6,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-cleopatra",
+      "to": "t-egypt",
+      "name": "Egypt",
+      "fromName": "Cleopatra",
+      "fact": "Cleopatra VII was the last active ruler of Ptolemaic Egypt; after her death in 30 BCE, Egypt became a Roman province.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-egypt",
+      "to": "t-nile",
+      "name": "Nile",
+      "fromName": "Egypt",
+      "fact": "Ancient Egypt lived off the Nile's yearly flood, which left fertile silt on the fields; Herodotus called Egypt the gift of the river.",
+      "color": "grey"
+     },
+     {
+      "from": "t-nile",
+      "to": "t-papyrus",
+      "name": "Papyrus",
+      "fromName": "Nile",
+      "fact": "Papyrus reeds grew thick along the Nile, and Egyptians pressed their stems into sheets for writing more than 4,500 years ago.",
+      "color": "grey"
+     },
+     {
+      "from": "t-papyrus",
+      "to": "t-paper",
+      "name": "Paper",
+      "fromName": "Papyrus",
+      "fact": "The word paper comes from papyrus, through Greek and Latin, even though true paper was invented separately, in China.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-paper",
+      "to": "t-printing-press",
+      "name": "Printing press",
+      "fromName": "Paper",
+      "fact": "Gutenberg's printing press, from around 1440, made books on paper cheap enough to spread across Europe.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-printing-press",
+      "to": "t-newspaper",
+      "name": "Newspaper",
+      "fromName": "Printing press",
+      "fact": "The printing press made regular newspapers possible; the first, Relation, was printed in Strasbourg in 1605.",
+      "color": "yellow"
+     }
+    ]
+   }
+  ],
+  "d2": [
+   {
+    "pid": "example-3-d2",
+    "game": "d2",
+    "won": false,
+    "jumps": 5,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-university-of-oxford",
+      "to": "t-harry-potter",
+      "name": "Harry Potter",
+      "fromName": "University of Oxford",
+      "fact": "Harry Potter was partly filmed in Oxford: the Bodleian's Divinity School became Hogwarts' hospital wing, and Christ Church inspired the Great Hall.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-harry-potter",
+      "to": "t-j-k-rowling",
+      "name": "J. K. Rowling",
+      "fromName": "Harry Potter",
+      "fact": "J. K. Rowling wrote much of the first Harry Potter book in Edinburgh cafés while raising her daughter alone.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-j-k-rowling",
+      "to": "t-edinburgh",
+      "name": "Edinburgh",
+      "fromName": "J. K. Rowling",
+      "fact": "Rowling finished the last Harry Potter book in a suite at Edinburgh's Balmoral Hotel, and signed a marble bust there to mark it.",
+      "color": "grey"
+     },
+     {
+      "from": "t-edinburgh",
+      "to": "t-scotland",
+      "name": "Scotland",
+      "fromName": "Edinburgh",
+      "fact": "Edinburgh has been Scotland's capital since the 15th century and is home to its parliament.",
+      "color": "grey"
+     },
+     {
+      "from": "t-scotland",
+      "to": "t-scotch-whisky",
+      "name": "Scotch whisky",
+      "fromName": "Scotland",
+      "fact": "By law, Scotch whisky must be distilled in Scotland and aged there for at least three years in oak casks.",
+      "color": "yellow"
+     }
+    ]
+   }
+  ],
+  "d3": [
+   {
+    "pid": "example-3-d3",
+    "game": "d3",
+    "won": false,
+    "jumps": 5,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-shark",
+      "to": "t-jaws",
+      "name": "Jaws",
+      "fromName": "Shark",
+      "fact": "Jaws (1975) follows a great white shark terrorizing a beach town; the mechanical shark broke down so often that it's mostly kept off-screen.",
+      "color": "grey"
+     },
+     {
+      "from": "t-jaws",
+      "to": "t-steven-spielberg",
+      "name": "Steven Spielberg",
+      "fromName": "Jaws",
+      "fact": "Steven Spielberg directed Jaws in his twenties, and it became the first summer blockbuster.",
+      "color": "grey"
+     },
+     {
+      "from": "t-steven-spielberg",
+      "to": "t-e-t-the-extra-terrestrial",
+      "name": "E.T. the Extra-Terrestrial",
+      "fromName": "Steven Spielberg",
+      "fact": "Spielberg's E.T. the Extra-Terrestrial (1982) became the highest-grossing film of its time.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-e-t-the-extra-terrestrial",
+      "to": "t-reese-s-pieces",
+      "name": "Reese's Pieces",
+      "fromName": "E.T. the Extra-Terrestrial",
+      "fact": "In E.T. the alien is lured with Reese's Pieces after Mars passed on using M&M's, and Reese's Pieces sales jumped.",
+      "color": "grey"
+     },
+     {
+      "from": "t-reese-s-pieces",
+      "to": "t-hershey-company",
+      "name": "Hershey Company",
+      "fromName": "Reese's Pieces",
+      "fact": "Reese's Pieces are made by the Hershey Company, which launched them in 1978.",
+      "color": "grey"
+     }
+    ]
+   }
+  ],
+  "d4": [
+   {
+    "pid": "example-3-d4",
+    "game": "d4",
+    "won": false,
+    "jumps": 4,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-nintendo",
+      "to": "t-pokemon",
+      "name": "Pokémon",
+      "fromName": "Nintendo",
+      "fact": "Pokémon Red and Green launched on Nintendo's Game Boy in Japan in 1996, starting what became the highest-grossing media franchise ever.",
+      "color": "grey"
+     },
+     {
+      "from": "t-pokemon",
+      "to": "t-pikachu",
+      "name": "Pikachu",
+      "fromName": "Pokémon",
+      "fact": "Pikachu became the series' mascot, and was even painted on the side of Japanese passenger jets.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-pikachu",
+      "to": "t-electricity",
+      "name": "Electricity",
+      "fromName": "Pikachu",
+      "fact": "Pikachu is an Electric-type Pokémon that stores electricity in the red pouches on its cheeks.",
+      "color": "grey"
+     },
+     {
+      "from": "t-electricity",
+      "to": "t-benjamin-franklin",
+      "name": "Benjamin Franklin",
+      "fromName": "Electricity",
+      "fact": "In 1752 Benjamin Franklin reportedly flew a kite in a thunderstorm to show that lightning is electricity.",
+      "color": "yellow"
+     }
+    ]
+   }
+  ],
+  "d5": [
+   {
+    "pid": "example-3-d5",
+    "game": "d5",
+    "won": false,
+    "jumps": 4,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-woolly-mammoth",
+      "to": "t-elephant",
+      "name": "Elephant",
+      "fromName": "Woolly mammoth",
+      "fact": "The woolly mammoth's closest living relative is the Asian elephant, which shares about 99% of its DNA.",
+      "color": "grey"
+     },
+     {
+      "from": "t-elephant",
+      "to": "t-p-t-barnum",
+      "name": "P. T. Barnum",
+      "fromName": "Elephant",
+      "fact": "In 1882 P. T. Barnum bought Jumbo, a giant African elephant, from London Zoo and made him a circus star.",
+      "color": "grey"
+     },
+     {
+      "from": "t-p-t-barnum",
+      "to": "t-greatest-showman",
+      "name": "The Greatest Showman",
+      "fromName": "P. T. Barnum",
+      "fact": "The Greatest Showman (2017) is a musical about P. T. Barnum's life and his traveling circus.",
+      "color": "grey"
+     },
+     {
+      "from": "t-greatest-showman",
+      "to": "t-hugh-jackman",
+      "name": "Hugh Jackman",
+      "fromName": "The Greatest Showman",
+      "fact": "Hugh Jackman played P. T. Barnum in The Greatest Showman.",
+      "color": "yellow"
+     }
+    ]
+   }
+  ]
+ },
+ "example": true,
+ "at": 1796380000000
+}

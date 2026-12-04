@@ -1,0 +1,39 @@
+// Cloudflare config: a Worker (worker/index.ts) that asks Claude to judge hops and keeps the
+// shared store in D1, and serves the page from public/ for everything else.
+{
+  "name": "tangent",
+  "compatibility_date": "2026-12-01",
+  "main": "worker/index.ts",
+  "workers_dev": true,
+  // The custom domain goes here once it's chosen, as on Landfall:
+  // "routes": [{ "pattern": "tangent.example.com", "custom_domain": true, "previews_enabled": true }],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      // wrangler deploy creates this database on first deploy, or binds the existing one with
+      // this name. The Worker creates its tables, and the example players, on first use.
+      "database_name": "tangent"
+    }
+  ],
+  // At most 20 questions to Claude a minute from one visitor. Saved links don't count.
+  "ratelimits": [
+    { "name": "CLAUDE_LIMIT", "namespace_id": "4101", "simple": { "limit": 20, "period": 60 } }
+  ],
+  // The Anthropic API key is a secret: `wrangler secret put ANTHROPIC_API_KEY`, or in the
+  // dashboard under the Worker's Settings > Variables and Secrets. Locally, put it in .dev.vars.
+  "observability": { "enabled": true },
+  // Branch builds run `wrangler preview`, which needs this block. Previews don't inherit the
+  // bindings above, so each one is declared again here. They share one scratch database.
+  "previews": {
+    "d1_databases": [{ "binding": "DB", "database_name": "tangent-preview" }],
+    "ratelimits": [
+      { "name": "CLAUDE_LIMIT", "namespace_id": "4102", "simple": { "limit": 20, "period": 60 } }
+    ]
+  },
+  "preview_urls": true
+}

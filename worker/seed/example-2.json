@@ -1,0 +1,218 @@
+{
+ "games": {
+  "d1": [
+   {
+    "pid": "example-2-d1",
+    "game": "d1",
+    "won": true,
+    "jumps": 3,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-cleopatra",
+      "to": "t-pearl",
+      "name": "Pearl",
+      "fromName": "Cleopatra",
+      "fact": "Pliny the Elder tells how Cleopatra won a bet with Mark Antony by dissolving a priceless pearl in vinegar and drinking it.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-pearl",
+      "to": "t-vinegar",
+      "name": "Vinegar",
+      "fromName": "Pearl",
+      "fact": "Pearls are mostly calcium carbonate, which acid dissolves, so a pearl really can break down in strong vinegar, though only slowly.",
+      "color": "green"
+     },
+     {
+      "from": "t-vinegar",
+      "to": "t-ketchup",
+      "name": "Ketchup",
+      "fromName": "Vinegar",
+      "fact": "Vinegar is one of ketchup's main ingredients, and its acidity is a big part of why ketchup keeps so well.",
+      "color": "green"
+     }
+    ]
+   }
+  ],
+  "d2": [
+   {
+    "pid": "example-2-d2",
+    "game": "d2",
+    "won": true,
+    "jumps": 4,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-university-of-oxford",
+      "to": "t-aztec-empire",
+      "name": "Aztec Empire",
+      "fromName": "University of Oxford",
+      "fact": "Oxford is older than the Aztec Empire: teaching there had begun by 1096, and the Aztecs founded Tenochtitlan only in 1325.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-aztec-empire",
+      "to": "t-cacao-bean",
+      "name": "Cacao bean",
+      "fromName": "Aztec Empire",
+      "fact": "The Aztecs used cacao beans as everyday money; a price list from 1545 puts a turkey hen at about 100 beans.",
+      "color": "green"
+     },
+     {
+      "from": "t-cacao-bean",
+      "to": "t-money",
+      "name": "Money",
+      "fromName": "Cacao bean",
+      "fact": "Cacao beans kept working as small change in Mexico for centuries after the Spanish conquest, one of history's stranger currencies.",
+      "color": "green"
+     },
+     {
+      "from": "t-money",
+      "to": "t-bitcoin",
+      "name": "Bitcoin",
+      "fromName": "Money",
+      "fact": "Bitcoin, launched in 2009, was designed as money with no central bank, its supply capped at 21 million coins.",
+      "color": "green"
+     }
+    ]
+   }
+  ],
+  "d3": [
+   {
+    "pid": "example-2-d3",
+    "game": "d3",
+    "won": true,
+    "jumps": 4,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-shark",
+      "to": "t-tree",
+      "name": "Tree",
+      "fromName": "Shark",
+      "fact": "Sharks are older than trees: they've been around for about 450 million years, and true trees appeared roughly 60 million years later.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-tree",
+      "to": "t-birnam-wood",
+      "name": "Birnam Wood",
+      "fromName": "Tree",
+      "fact": "Birnam Wood is a real forest in Perthshire, Scotland; the ancient Birnam Oak there is said to be a survivor of the original wood.",
+      "color": "green"
+     },
+     {
+      "from": "t-birnam-wood",
+      "to": "t-macbeth",
+      "name": "Macbeth",
+      "fromName": "Birnam Wood",
+      "fact": "In Macbeth the witches promise he is safe until Birnam Wood comes to Dunsinane, and then soldiers march in carrying its branches.",
+      "color": "green"
+     },
+     {
+      "from": "t-macbeth",
+      "to": "t-william-shakespeare",
+      "name": "William Shakespeare",
+      "fromName": "Macbeth",
+      "fact": "Shakespeare wrote Macbeth around 1606, probably with King James I, a Scot fascinated by witchcraft, in mind.",
+      "color": "green"
+     }
+    ]
+   }
+  ],
+  "d4": [
+   {
+    "pid": "example-2-d4",
+    "game": "d4",
+    "won": true,
+    "jumps": 4,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-nintendo",
+      "to": "t-game-boy",
+      "name": "Game Boy",
+      "fromName": "Nintendo",
+      "fact": "Nintendo released the Game Boy in 1989, exactly 100 years after the company was founded.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-game-boy",
+      "to": "t-tetris",
+      "name": "Tetris",
+      "fromName": "Game Boy",
+      "fact": "Tetris came bundled with the Game Boy in North America and Europe and helped sell tens of millions of consoles.",
+      "color": "grey"
+     },
+     {
+      "from": "t-tetris",
+      "to": "t-moscow",
+      "name": "Moscow",
+      "fromName": "Tetris",
+      "fact": "Tetris was created in Moscow in 1984 by Alexey Pajitnov, a programmer at the Soviet Academy of Sciences.",
+      "color": "green"
+     },
+     {
+      "from": "t-moscow",
+      "to": "t-napoleon",
+      "name": "Napoleon",
+      "fromName": "Moscow",
+      "fact": "Napoleon captured Moscow in 1812, but the city burned, and the retreat through the Russian winter destroyed his army.",
+      "color": "green"
+     }
+    ]
+   }
+  ],
+  "d5": [
+   {
+    "pid": "example-2-d5",
+    "game": "d5",
+    "won": true,
+    "jumps": 4,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-woolly-mammoth",
+      "to": "t-ice-age",
+      "name": "Ice age",
+      "fromName": "Woolly mammoth",
+      "fact": "Woolly mammoths roamed the cold steppes of the last ice age, across Europe, Asia and North America.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-ice-age",
+      "to": "t-alps",
+      "name": "Alps",
+      "fromName": "Ice age",
+      "fact": "During the last ice age, glaciers buried much of the Alps and carved out their deep U-shaped valleys.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-alps",
+      "to": "t-switzerland",
+      "name": "Switzerland",
+      "fromName": "Alps",
+      "fact": "The Alps cover about 60% of Switzerland.",
+      "color": "green"
+     },
+     {
+      "from": "t-switzerland",
+      "to": "t-velcro",
+      "name": "Velcro",
+      "fromName": "Switzerland",
+      "fact": "Velcro was invented by the Swiss engineer George de Mestral, who patented it in the 1950s.",
+      "color": "green"
+     }
+    ]
+   }
+  ]
+ },
+ "example": true,
+ "at": 1796380000000
+}

@@ -1,0 +1,2 @@
+# Kept out of the site: types for the Worker only.
+*.d.ts

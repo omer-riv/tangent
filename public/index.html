@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tangent</title>
+<meta name="description" content="Two things that seem to have nothing in common. Find your own way from one to the other, one real connection at a time.">
+<meta name="theme-color" content="#07070d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+</head>
+<body>
+<div id="app" class="pre">
+  <canvas id="gl" aria-label="3D map of facts, topics and questions. Drag to turn it."></canvas>
+  <div id="labels"></div>
+  <header class="top" id="hudTop">
+    <div class="mark">tangent<span class="dot"></span></div>
+    <div class="goal" id="goal"></div>
+    <div class="progress" id="status"></div>
+  </header>
+  <aside class="card hidden" id="float" aria-live="polite"></aside>
+  <footer class="bottom" id="hudBot"><nav class="trail" id="crumbs" aria-label="Your trail"></nav><div class="ctrl" id="ctrl"></div></footer>
+  <div class="toast" id="toast" role="status"></div>
+  <section class="splash" id="splash">
+    <div class="in">
+      <div class="no" id="splashNo"></div>
+      <h1>tangent</h1>
+      <p>Two things that seem to have nothing in common. Find your own way from one to the other, one real connection at a time.</p>
+      <div class="puzzles" id="puzzles"></div>
+      <div class="small">A prototype. Claude judges every link and writes the story behind it. Links are saved so the next player gets the same answer. Your finished route is saved without your name, and appears on everyone's map after they finish.</div>
+    </div>
+  </section>
+</div>
+<script src="/vendor/three.min.js"></script>
+<script type="module" src="/game.js"></script>
+</body>
+</html>

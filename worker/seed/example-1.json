@@ -1,0 +1,194 @@
+{
+ "games": {
+  "d1": [
+   {
+    "pid": "example-1-d1",
+    "game": "d1",
+    "won": true,
+    "jumps": 3,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-cleopatra",
+      "to": "t-julius-caesar",
+      "name": "Julius Caesar",
+      "fromName": "Cleopatra",
+      "fact": "Cleopatra allied with Julius Caesar in 48 BCE to win back Egypt's throne, and had a son with him, Caesarion.",
+      "color": "green"
+     },
+     {
+      "from": "t-julius-caesar",
+      "to": "t-garum",
+      "name": "Garum",
+      "fromName": "Julius Caesar",
+      "fact": "Garum, a sauce of fermented fish, was the everyday seasoning of Caesar's Rome, splashed on everything from stews to desserts.",
+      "color": "green"
+     },
+     {
+      "from": "t-garum",
+      "to": "t-ketchup",
+      "name": "Ketchup",
+      "fromName": "Garum",
+      "fact": "Like garum, the first ketchup was a fermented fish sauce: the word probably comes from kê-tsiap, a fish brine from southern China.",
+      "color": "green"
+     }
+    ]
+   }
+  ],
+  "d2": [
+   {
+    "pid": "example-1-d2",
+    "game": "d2",
+    "won": true,
+    "jumps": 3,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-university-of-oxford",
+      "to": "t-mathematics",
+      "name": "Mathematics",
+      "fromName": "University of Oxford",
+      "fact": "Oxford's Savilian Professorship of Geometry, founded in 1619, is one of the oldest mathematics chairs in Britain.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-mathematics",
+      "to": "t-cryptography",
+      "name": "Cryptography",
+      "fromName": "Mathematics",
+      "fact": "Modern cryptography is built on number theory: RSA encryption relies on how hard it is to factor the product of two huge primes.",
+      "color": "green"
+     },
+     {
+      "from": "t-cryptography",
+      "to": "t-bitcoin",
+      "name": "Bitcoin",
+      "fromName": "Cryptography",
+      "fact": "Bitcoin is held together by cryptography: every transaction is signed with a digital signature, and blocks are chained with SHA-256 hashes.",
+      "color": "green"
+     }
+    ]
+   }
+  ],
+  "d3": [
+   {
+    "pid": "example-1-d3",
+    "game": "d3",
+    "won": true,
+    "jumps": 3,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-shark",
+      "to": "t-west-side-story",
+      "name": "West Side Story",
+      "fromName": "Shark",
+      "fact": "The Sharks are one of the two rival gangs in West Side Story, the 1957 Broadway musical set in New York.",
+      "color": "green"
+     },
+     {
+      "from": "t-west-side-story",
+      "to": "t-romeo-and-juliet",
+      "name": "Romeo and Juliet",
+      "fromName": "West Side Story",
+      "fact": "West Side Story retells Romeo and Juliet, turning the feuding families into rival street gangs in Manhattan.",
+      "color": "green"
+     },
+     {
+      "from": "t-romeo-and-juliet",
+      "to": "t-william-shakespeare",
+      "name": "William Shakespeare",
+      "fromName": "Romeo and Juliet",
+      "fact": "Shakespeare wrote Romeo and Juliet in the mid-1590s, borrowing the plot from Arthur Brooke's 1562 poem.",
+      "color": "green"
+     }
+    ]
+   }
+  ],
+  "d4": [
+   {
+    "pid": "example-1-d4",
+    "game": "d4",
+    "won": true,
+    "jumps": 4,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-nintendo",
+      "to": "t-super-mario",
+      "name": "Super Mario",
+      "fromName": "Nintendo",
+      "fact": "Super Mario Bros., released by Nintendo in 1985, became one of the best-selling video games of all time.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-super-mario",
+      "to": "t-italy",
+      "name": "Italy",
+      "fromName": "Super Mario",
+      "fact": "Mario is an Italian-American plumber, reportedly named after Mario Segale, the landlord of Nintendo's first American warehouse.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-italy",
+      "to": "t-corsica",
+      "name": "Corsica",
+      "fromName": "Italy",
+      "fact": "Corsica belonged to the Italian Republic of Genoa until 1768, and Corsican is closely related to Italian.",
+      "color": "green"
+     },
+     {
+      "from": "t-corsica",
+      "to": "t-napoleon",
+      "name": "Napoleon",
+      "fromName": "Corsica",
+      "fact": "Napoleon was born in Ajaccio, Corsica, in 1769, just a year after France took the island from Genoa.",
+      "color": "green"
+     }
+    ]
+   }
+  ],
+  "d5": [
+   {
+    "pid": "example-1-d5",
+    "game": "d5",
+    "won": true,
+    "jumps": 3,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-woolly-mammoth",
+      "to": "t-fur",
+      "name": "Fur",
+      "fromName": "Woolly mammoth",
+      "fact": "Woolly mammoths had a shaggy coat, with outer hairs up to about 90 cm long over a dense woolly underfur.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-fur",
+      "to": "t-burdock",
+      "name": "Burdock",
+      "fromName": "Fur",
+      "fact": "Burdock burrs hook onto passing animals' fur, which is how the plant spreads its seeds.",
+      "color": "green"
+     },
+     {
+      "from": "t-burdock",
+      "to": "t-velcro",
+      "name": "Velcro",
+      "fromName": "Burdock",
+      "fact": "In 1941 George de Mestral noticed burdock burrs stuck to his dog's fur, studied their tiny hooks under a microscope, and invented Velcro.",
+      "color": "green"
+     }
+    ]
+   }
+  ]
+ },
+ "example": true,
+ "at": 1796380000000
+}
