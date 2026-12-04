@@ -30,8 +30,10 @@
   "observability": { "enabled": true },
   // Branch builds run `wrangler preview`, which needs this block. Previews don't inherit the
   // bindings above, so each one is declared again here. They share one scratch database.
+  // Unlike wrangler deploy, wrangler preview doesn't create a database from its name, so this
+  // one was made by hand (D1 > Create database) and is bound by its id.
   "previews": {
-    "d1_databases": [{ "binding": "DB", "database_name": "tangent-preview" }],
+    "d1_databases": [{ "binding": "DB", "database_name": "tangent-preview", "database_id": "11fa4412-2cd0-4800-9dee-90e4e80ff78a" }],
     "ratelimits": [
       { "name": "CLAUDE_LIMIT", "namespace_id": "4102", "simple": { "limit": 20, "period": 60 } }
     ]
