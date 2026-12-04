@@ -222,6 +222,40 @@
       "color": "green"
      }
     ]
+   },
+   {
+    "pid": "example-1-d6-b",
+    "game": "d6",
+    "won": true,
+    "jumps": 3,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-octopus",
+      "to": "t-alien",
+      "name": "Alien",
+      "fromName": "Octopus",
+      "fact": "Octopuses taste with their arms and have a brain that wraps around their throat, so scientists often call them the closest thing on Earth to an alien.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-alien",
+      "to": "t-outer-space",
+      "name": "Outer space",
+      "fromName": "Alien",
+      "fact": "Aliens are usually imagined coming from outer space, the near-empty void beyond Earth's air.",
+      "color": "green"
+     },
+     {
+      "from": "t-outer-space",
+      "to": "t-moon",
+      "name": "Moon",
+      "fromName": "Outer space",
+      "fact": "The Moon is the only place in outer space where people have walked: twelve astronauts, between 1969 and 1972.",
+      "color": "green"
+     }
+    ]
    }
   ],
   "d7": [
@@ -258,6 +292,48 @@
       "color": "green"
      }
     ]
+   },
+   {
+    "pid": "example-1-d7-b",
+    "game": "d7",
+    "won": true,
+    "jumps": 4,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-pizza",
+      "to": "t-italy",
+      "name": "Italy",
+      "fromName": "Pizza",
+      "fact": "Pizza as we know it comes from Naples, in southern Italy.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-italy",
+      "to": "t-alps",
+      "name": "Alps",
+      "fromName": "Italy",
+      "fact": "The Alps run across the north of Italy, with some of Europe's highest peaks.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-alps",
+      "to": "t-mountain",
+      "name": "Mountain",
+      "fromName": "Alps",
+      "fact": "The Alps' highest mountain, Mont Blanc, is 4,806 metres tall: barely half the height of the biggest ones in Asia.",
+      "color": "green"
+     },
+     {
+      "from": "t-mountain",
+      "to": "t-mount-everest",
+      "name": "Mount Everest",
+      "fromName": "Mountain",
+      "fact": "Mount Everest is the highest mountain on Earth, at 8,849 metres above sea level.",
+      "color": "green"
+     }
+    ]
    }
   ],
   "d8": [
@@ -283,6 +359,32 @@
       "name": "Coffee",
       "fromName": "Civet",
       "fact": "Kopi luwak, one of the world's priciest coffees, is made from coffee cherries that civets have eaten and then pooped out.",
+      "color": "green"
+     }
+    ]
+   },
+   {
+    "pid": "example-1-d8-b",
+    "game": "d8",
+    "won": true,
+    "jumps": 2,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-cat",
+      "to": "t-cat-cafe",
+      "name": "Cat café",
+      "fromName": "Cat",
+      "fact": "In a cat café you sit with a drink while the café's resident cats wander around. They first became popular in Taiwan and Japan.",
+      "color": "green"
+     },
+     {
+      "from": "t-cat-cafe",
+      "to": "t-coffee",
+      "name": "Coffee",
+      "fromName": "Cat café",
+      "fact": "The word café comes from the French word for coffee, the drink these places were first opened to serve.",
       "color": "green"
      }
     ]

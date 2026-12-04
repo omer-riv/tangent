@@ -262,6 +262,48 @@
       "color": "green"
      }
     ]
+   },
+   {
+    "pid": "example-2-d6-b",
+    "game": "d6",
+    "won": false,
+    "jumps": 4,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-octopus",
+      "to": "t-spongebob-squarepants",
+      "name": "SpongeBob SquarePants",
+      "fromName": "Octopus",
+      "fact": "Squidward in SpongeBob SquarePants is actually an octopus, even though his name says squid.",
+      "color": "grey"
+     },
+     {
+      "from": "t-spongebob-squarepants",
+      "to": "t-pineapple",
+      "name": "Pineapple",
+      "fromName": "SpongeBob SquarePants",
+      "fact": "SpongeBob lives in a pineapple under the sea.",
+      "color": "grey"
+     },
+     {
+      "from": "t-pineapple",
+      "to": "t-hawaii",
+      "name": "Hawaii",
+      "fromName": "Pineapple",
+      "fact": "Hawaii was once the world's biggest grower of pineapples.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-hawaii",
+      "to": "t-volcano",
+      "name": "Volcano",
+      "fromName": "Hawaii",
+      "fact": "Every one of the Hawaiian islands was built by volcanoes erupting from the sea floor.",
+      "color": "yellow"
+     }
+    ]
    }
   ],
   "d7": [
@@ -306,6 +348,48 @@
       "color": "green"
      }
     ]
+   },
+   {
+    "pid": "example-2-d7-b",
+    "game": "d7",
+    "won": false,
+    "jumps": 4,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-pizza",
+      "to": "t-pepperoni",
+      "name": "Pepperoni",
+      "fromName": "Pizza",
+      "fact": "Pepperoni is the most popular pizza topping in the United States.",
+      "color": "grey"
+     },
+     {
+      "from": "t-pepperoni",
+      "to": "t-sausage",
+      "name": "Sausage",
+      "fromName": "Pepperoni",
+      "fact": "Pepperoni is a kind of spicy dried sausage, made with paprika and chilli.",
+      "color": "grey"
+     },
+     {
+      "from": "t-sausage",
+      "to": "t-hot-dog",
+      "name": "Hot dog",
+      "fromName": "Sausage",
+      "fact": "A hot dog is a sausage in a bun: Americans eat billions of them a year.",
+      "color": "grey"
+     },
+     {
+      "from": "t-hot-dog",
+      "to": "t-baseball",
+      "name": "Baseball",
+      "fromName": "Hot dog",
+      "fact": "Hot dogs are the classic snack at baseball games.",
+      "color": "yellow"
+     }
+    ]
    }
   ],
   "d8": [
@@ -348,6 +432,48 @@
       "fromName": "Ethiopia",
       "fact": "The coffee plant grows wild in the forests of Ethiopia, where people were drinking coffee long before it reached Europe.",
       "color": "green"
+     }
+    ]
+   },
+   {
+    "pid": "example-2-d8-b",
+    "game": "d8",
+    "won": false,
+    "jumps": 4,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-cat",
+      "to": "t-mouse",
+      "name": "Mouse",
+      "fromName": "Cat",
+      "fact": "Cats are natural mouse hunters, which is why people have kept them on farms for thousands of years.",
+      "color": "grey"
+     },
+     {
+      "from": "t-mouse",
+      "to": "t-cheese",
+      "name": "Cheese",
+      "fromName": "Mouse",
+      "fact": "Cartoon mice love cheese, but real mice would rather eat grain, seeds or something sweet.",
+      "color": "grey"
+     },
+     {
+      "from": "t-cheese",
+      "to": "t-switzerland",
+      "name": "Switzerland",
+      "fromName": "Cheese",
+      "fact": "Switzerland is famous for cheeses with holes in them, like Emmental.",
+      "color": "grey"
+     },
+     {
+      "from": "t-switzerland",
+      "to": "t-chocolate",
+      "name": "Chocolate",
+      "fromName": "Switzerland",
+      "fact": "Switzerland is famous for chocolate too: the Swiss eat more of it per person than almost anyone.",
+      "color": "yellow"
      }
     ]
    }

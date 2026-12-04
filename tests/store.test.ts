@@ -63,10 +63,10 @@ describe("addPlay", () => {
 
 describe("the example players", () => {
   const players = [example1, example2, example3].map((x, i) => ({ uid: `example-${i + 1}`, player: x as unknown as { games: Record<string, Route[]>; at: number; example: boolean } }));
-  it("have a route for every puzzle, each marked as an example", () => {
+  it("have at least three routes for every puzzle, each marked as an example", () => {
     for (const g of GAMES) {
       const routes = routesFor(players, g.id);
-      expect(routes).toHaveLength(3);
+      expect(routes.length).toBeGreaterThanOrEqual(3);
       expect(routes.every(r => r.example)).toBe(true);
     }
   });

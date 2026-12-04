@@ -63,7 +63,7 @@ export default {
 // ---------- The store ----------
 
 let tablesReady = false;
-/** Make the tables on first use, and put the example players in. */
+/** Make the tables on first use, and put the example players in (refreshed from the seed files, which nobody else can write). */
 async function ready(db: D1Database) {
   if (tablesReady) return;
   await db.batch([
@@ -72,7 +72,7 @@ async function ready(db: D1Database) {
     db.prepare("CREATE TABLE IF NOT EXISTS refs (game TEXT PRIMARY KEY, chain TEXT NOT NULL, at INTEGER NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS players (uid TEXT PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL)"),
     ...[example1, example2, example3].map((x, i) =>
-      db.prepare("INSERT OR IGNORE INTO players (uid, data, at) VALUES (?, ?, ?)").bind(`example-${i + 1}`, JSON.stringify(x), x.at)),
+      db.prepare("INSERT OR REPLACE INTO players (uid, data, at) VALUES (?, ?, ?)").bind(`example-${i + 1}`, JSON.stringify(x), x.at)),
   ]);
   tablesReady = true;
 }

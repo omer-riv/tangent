@@ -28,7 +28,7 @@ npm run typecheck
 
 ## Deploying
 
-`npm run deploy` (or Cloudflare's Workers Builds, connected to this repo) deploys the Worker. On first deploy wrangler creates the `tangent` D1 database; the Worker makes its tables, and puts the example players in, on first use. Then:
+`npm run deploy` (or Cloudflare's Workers Builds, connected to this repo) deploys the Worker. On first deploy wrangler creates the `tangent` D1 database; the Worker makes its tables, and puts the example players in, on first use (and refreshes them from `worker/seed/` after each deploy). Then:
 
 - Set the API key: `npx wrangler secret put ANTHROPIC_API_KEY`, or in the dashboard under the Worker's Settings, Variables and Secrets.
 - The game lives at https://tangent.smalldetour.app (`routes` in `wrangler.jsonc`); `wrangler deploy` creates the DNS record and certificate.
@@ -45,7 +45,7 @@ npm run typecheck
 | `worker/index.ts` | The Worker: the `/api/*` endpoints, the D1 tables and the calls to Claude. |
 | `worker/prompts.ts` | What Claude is asked: judging a hop, a stop's distance to the target, and Claude's own route. |
 | `worker/store.ts` | The store's rules: what a saved route may hold and how a player's routes are kept (tested in `tests/`). |
-| `worker/seed/` | Three example players, one route per puzzle each, marked as examples. |
+| `worker/seed/` | Three example players, marked as examples: at least three routes per puzzle between them (five for puzzles 6–8). The Worker reloads them each time it starts. |
 
 ## The API
 
