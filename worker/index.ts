@@ -31,10 +31,11 @@ const QUICK_MODEL = "claude-haiku-5-5";
 
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
-const fail = (code: string, status: number) => json({ code }, status);
+const fail = (code: string, status: number, detail?: string) => json(detail ? { code, detail } : { code }, status);
 
+// detail says more than code where that helps whoever runs the game, e.g. why Claude is unavailable.
 class Problem extends Error {
-  constructor(public code: string, public status: number) { super(code); }
+  constructor(public code: string, public status: number, public detail?: string) { super(code); }
 }
 
 export default {
@@ -53,7 +54,7 @@ export default {
         default: return fail("not_found", 404);
       }
     } catch (e) {
-      if (e instanceof Problem) return fail(e.code, e.status);
+      if (e instanceof Problem) return fail(e.code, e.status, e.detail);
       console.error(e);
       return fail("server", 500);
     }
@@ -204,7 +205,7 @@ async function limit(req: Request, env: Env) {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function ask(env: Env, prompt: string, schema: Record<string, unknown>, model: string, effort: "low" | "medium"): Promise<any> {
-  if (!env.ANTHROPIC_API_KEY) throw new Problem("no_ai", 503);
+  if (!env.ANTHROPIC_API_KEY) throw new Problem("no_ai", 503, "key_missing");
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined, maxRetries: 1 });
   let res;
   try {
@@ -222,7 +223,7 @@ async function ask(env: Env, prompt: string, schema: Record<string, unknown>, mo
         });
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) throw new Problem("rate_limited", 429);
-    if (e instanceof Anthropic.AuthenticationError) { console.error("Anthropic key rejected"); throw new Problem("no_ai", 503); }
+    if (e instanceof Anthropic.AuthenticationError) { console.error("Anthropic key rejected"); throw new Problem("no_ai", 503, "key_rejected"); }
     throw e;
   }
   if (res.stop_reason === "refusal") throw new Problem("refused", 422);
