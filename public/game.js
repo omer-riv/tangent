@@ -166,7 +166,7 @@ function spec() {
     Object.assign(addL(x.from, x.to, "hop"), { me: true, order: i });
   });
   if (s.pending) { addN("ghost", { kind: "ghost", label: s.pending.typed, parent: s.pending.from }); addL(s.pending.from, "ghost", "ghost"); }
-  if (!s.done && s.cur !== GAME.targetId) addL(s.cur, GAME.targetId, "pull", { rest: 46 + (s.dist[s.cur] ?? 5) * 44 });
+  if (!s.done && s.cur !== GAME.targetId) addL(s.cur, GAME.targetId, "pull", { rest: isPhone() ? 30 + (s.dist[s.cur] ?? 5) * 22 : 46 + (s.dist[s.cur] ?? 5) * 44 });
   BEST_ROUTE = null;
   if (s.revealed) {
     let seq = 0;
@@ -780,6 +780,11 @@ const E = (() => {
       set = nodes.filter(n => ids.has(n.id));
       const sn = nodes.find(n => n.id === subjectId);
       center = sn ? sn.pos : C0;
+      // a phone's opening shot holds only the start and the target: frame the pair around its
+      // middle, not around the start, so the camera comes in close enough to show the orbs
+      if (isPhone() && !s.steps.length && set.length > 1) {
+        C0.set(0, 0, 0); set.forEach(n => C0.add(n.pos)); C0.multiplyScalar(1 / set.length); center = C0;
+      }
     } else if (exploring()) {
       // Exploring the finished map from the cards: keep all of it in view, centred on the stop being read
       center = exploring().pos;
