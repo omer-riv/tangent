@@ -5,8 +5,9 @@
   "compatibility_date": "2026-12-01",
   "main": "worker/index.ts",
   "workers_dev": true,
-  // The custom domain goes here once it's chosen, as on Landfall:
-  // "routes": [{ "pattern": "tangent.example.com", "custom_domain": true, "previews_enabled": true }],
+  // The game's own domain; wrangler deploy creates the DNS record and certificate.
+  // previews_enabled also serves each branch's preview at <preview-name>.tangent.smalldetour.app.
+  "routes": [{ "pattern": "tangent.smalldetour.app", "custom_domain": true, "previews_enabled": true }],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

@@ -31,8 +31,8 @@ npm run typecheck
 `npm run deploy` (or Cloudflare's Workers Builds, connected to this repo) deploys the Worker. On first deploy wrangler creates the `tangent` D1 database; the Worker makes its tables, and puts the example players in, on first use. Then:
 
 - Set the API key: `npx wrangler secret put ANTHROPIC_API_KEY`, or in the dashboard under the Worker's Settings, Variables and Secrets.
-- For a custom domain, add it to `routes` in `wrangler.jsonc` (there's a commented line ready); `wrangler deploy` creates the DNS record and certificate.
-- Branch builds get a preview with its own scratch database, `tangent-preview`.
+- The game lives at https://tangent.smalldetour.app (`routes` in `wrangler.jsonc`); `wrangler deploy` creates the DNS record and certificate.
+- `main` deploys to production. Every other branch gets a preview at `https://<preview-name>.tangent.smalldetour.app`, where the preview name is the branch name in lowercase with `/` turned into `-`. Previews share a scratch database, `tangent-preview`.
 
 ## Files
 
