@@ -205,7 +205,9 @@ async function limit(req: Request, env: Env) {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function ask(env: Env, prompt: string, schema: Record<string, unknown>, model: string, effort: "low" | "medium"): Promise<any> {
-  if (!env.ANTHROPIC_API_KEY) throw new Problem("no_ai", 503, "key_missing");
+  // Says only whether the key is there and has anything in it, never the key itself.
+  if (env.ANTHROPIC_API_KEY === undefined) { console.error("No ANTHROPIC_API_KEY secret"); throw new Problem("no_ai", 503, "key_missing"); }
+  if (!env.ANTHROPIC_API_KEY.trim()) { console.error("ANTHROPIC_API_KEY is set but empty"); throw new Problem("no_ai", 503, "key_empty"); }
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined, maxRetries: 1 });
   let res;
   try {
