@@ -234,8 +234,8 @@ function infoFor(id) {
   return { key: j.key, fromName: j.fromName, fact: j.fact, people, onlyExamples: real === 0 };
 }
 
-// The other ways into a stop and the ways out of it, each with its story
-function jumpsHTML(id, skipKey) {
+// Every way into a stop and out of it, each with its story
+function jumpsHTML(id, toldKey) {
   const { ins, outs } = jumpsAt(id);
   const who = j => {
     const others = j.routes - (j.mine ? 1 : 0), parts = [];
@@ -244,10 +244,10 @@ function jumpsHTML(id, skipKey) {
     if (others) parts.push(`${others} ${j.mine ? "other " : ""}${others === 1 ? "route" : "routes"}`);
     return parts.join(" · ");
   };
-  const item = (j, otherId, otherName, arrow) => `<li><button data-focus="${esc(otherId)}"><span class="n">${arrow}</span><span><b>${esc(otherName)}</b> <span class="who">${esc(who(j))}</span><br><span class="sm">${esc(j.fact)}</span></span></button></li>`;
-  const others = ins.filter(j => j.key !== skipKey);
+  // The jump the card's main story tells keeps its place in the list, without repeating the story
+  const item = (j, otherId, otherName, arrow, told) => `<li><button data-focus="${esc(otherId)}"><span class="n">${arrow}</span><span><b>${esc(otherName)}</b> <span class="who">${esc(who(j))}</span><br><span class="sm">${told ? "The story above." : esc(j.fact)}</span></span></button></li>`;
   let h = "";
-  if (others.length) h += `<p class="sub">${skipKey ? "Other ways here" : "How people got here"}</p><ol class="chain jumps">${others.map(j => item(j, j.from, j.fromName, "←")).join("")}</ol>`;
+  if (ins.length) h += `<p class="sub">How people got here</p><ol class="chain jumps">${ins.map(j => item(j, j.from, j.fromName, "←", j.key === toldKey)).join("")}</ol>`;
   if (outs.length) h += `<p class="sub">${id === GAME.startId ? "Where people went first" : "Where people went next"}</p><ol class="chain jumps">${outs.map(j => item(j, j.to, j.toName, "→")).join("")}</ol>`;
   return h;
 }
