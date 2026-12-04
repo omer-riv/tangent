@@ -976,7 +976,10 @@ const E = (() => {
       rig.target.z + rig.radius * Math.sin(rig.phi) * Math.cos(rig.theta));
     camera.lookAt(rig.target);
     camera.setViewOffset(W, H, rig.ox, rig.oy, W, H);
-    scene.fog.density += ((s.view === "overview" ? 0.0008 : 0.0019) - scene.fog.density) * k;
+    // a phone's tall screen puts the camera far back; keep the fog thin enough there that what it frames keeps its colour
+    let fogGoal = s.view === "overview" ? 0.0008 : 0.0019;
+    if (isPhone()) fogGoal = Math.min(fogGoal, 0.5 / Math.max(1, rig.radius));
+    scene.fog.density += (fogGoal - scene.fog.density) * k;
     dust.rotation.y = time * 0.006;
     renderer.render(scene, camera);
     drawLabels();
