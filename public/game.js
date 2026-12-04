@@ -196,16 +196,60 @@ function spec() {
   return { nodes: [...N.values()], links: [...L.values()], subject };
 }
 
-// Where a node's story comes from: your own hop, Claude's route, or another player's
+// Every jump that touches a stop, in and out: yours, Claude's route, and other players' once the
+// map is revealed. A jump's fact is on the link, so each one explains itself.
+function jumpsAt(id) {
+  const s = st(), J = new Map();
+  const add = (from, fromName, to, toName, fact, src) => {
+    if (from !== id && to !== id) return;
+    const key = from + ">" + to;
+    let j = J.get(key);
+    if (!j) J.set(key, j = { key, from, to, fromName, toName, fact, routes: 0, real: 0, mine: false, ref: false, rank: 9 });
+    const rank = { mine: 0, ref: 1, real: 2, example: 3 }[src];
+    if (rank < j.rank && fact) Object.assign(j, { fact, fromName, toName, rank });
+    if (src === "mine") { if (j.mine) return; j.mine = true; }
+    if (src === "ref") j.ref = true; else j.routes++;
+    if (src === "real") j.real++;
+  };
+  s.steps.forEach(x => add(x.from, nameOf(x.from), x.to, nameOf(x.to), x.fact, "mine"));
+  if (s.revealed) {
+    if (s.ref) { let prev = GAME.start; s.ref.forEach(c => { add(tid(prev), prev, tid(c.name), c.name, c.fact, "ref"); prev = c.name; }); }
+    ((s.crowd && s.crowd.routes) || []).forEach(r => r.steps.forEach(x =>
+      add(x.from, String(x.fromName || x.from), x.to, String(x.name || x.to), x.fact, r.example ? "example" : "real")));
+  }
+  const order = (a, b) => a.rank - b.rank || b.routes - a.routes;
+  const all = [...J.values()];
+  return { ins: all.filter(j => j.to === id).sort(order), outs: all.filter(j => j.from === id).sort(order) };
+}
+
+// Where a node's story comes from: the best way in (yours first, then Claude's, then a real player's)
 function infoFor(id) {
-  const s = st();
-  for (let i = s.steps.length - 1; i >= 0; i--) if (s.steps[i].to === id) return { from: s.steps[i].from, fromName: nameOf(s.steps[i].from), fact: s.steps[i].fact, mine: i, color: s.steps[i].color };
-  if (s.ref) { let prev = GAME.start; for (const c of s.ref) { if (tid(c.name) === id) return { fromName: prev, fact: c.fact, ref: true }; prev = c.name; } }
-  const routes = (s.crowd && s.crowd.routes) || [];
-  let found = null, people = 0, real = 0;
-  routes.forEach(r => { const x = r.steps.find(y => y.to === id); if (x) { people++; if (!r.example) real++; if (!found || (found.ex && !r.example)) found = { ...x, ex: r.example }; } });
-  if (found) return { fromName: found.fromName || found.from, fact: found.fact, people, onlyExamples: real === 0 };
-  return null;
+  const s = st(), ins = jumpsAt(id).ins;
+  const mine = s.steps.findLastIndex(x => x.to === id);
+  if (mine >= 0) { const x = s.steps[mine]; return { key: x.from + ">" + id, from: x.from, fromName: nameOf(x.from), fact: x.fact, mine, color: x.color }; }
+  const j = ins[0];
+  if (!j) return null;
+  if (j.ref) return { key: j.key, fromName: j.fromName, fact: j.fact, ref: true };
+  const people = ins.reduce((n, x) => n + x.routes, 0), real = ins.reduce((n, x) => n + x.real, 0);
+  return { key: j.key, fromName: j.fromName, fact: j.fact, people, onlyExamples: real === 0 };
+}
+
+// The other ways into a stop and the ways out of it, each with its story
+function jumpsHTML(id, skipKey) {
+  const { ins, outs } = jumpsAt(id);
+  const who = j => {
+    const others = j.routes - (j.mine ? 1 : 0), parts = [];
+    if (j.mine) parts.push("you");
+    if (j.ref) parts.push("Claude");
+    if (others) parts.push(`${others} ${j.mine ? "other " : ""}${others === 1 ? "route" : "routes"}`);
+    return parts.join(" · ");
+  };
+  const item = (j, otherId, otherName, arrow) => `<li><button data-focus="${esc(otherId)}"><span class="n">${arrow}</span><span><b>${esc(otherName)}</b> <span class="who">${esc(who(j))}</span><br><span class="sm">${esc(j.fact)}</span></span></button></li>`;
+  const others = ins.filter(j => j.key !== skipKey);
+  let h = "";
+  if (others.length) h += `<p class="sub">${skipKey ? "Other ways here" : "How people got here"}</p><ol class="chain jumps">${others.map(j => item(j, j.from, j.fromName, "←")).join("")}</ol>`;
+  if (outs.length) h += `<p class="sub">${id === GAME.startId ? "Where people went first" : "Where people went next"}</p><ol class="chain jumps">${outs.map(j => item(j, j.to, j.toName, "→")).join("")}</ol>`;
+  return h;
 }
 
 // ---------- Card ----------
@@ -291,7 +335,7 @@ function cardHTML(anim) {
   else if (s.focus === GAME.startId) {
     tag = `No. ${GAME.n} · Start`; cls = " origin";
     body = `<h2 class="qtitle big">${esc(GAME.start)}</h2><p class="kicker">Did you know?</p><p class="fact">${esc(GAME.fact)}</p>
-      <p class="brief">Get from <b>${esc(GAME.start)}</b> to <b>${esc(GAME.target)}</b> in ${GAME.max} jumps or fewer. Name any person, place, thing or idea with a real connection to where you are. Claude checks the link and tells you the story behind it.</p>`;
+      <p class="brief">Get from <b>${esc(GAME.start)}</b> to <b>${esc(GAME.target)}</b> in ${GAME.max} jumps or fewer. Name any person, place, thing or idea with a real connection to where you are. Claude checks the link and tells you the story behind it.</p>${jumpsHTML(GAME.startId)}`;
   } else {
     const info = infoFor(s.focus);
     const name = nameOf(s.focus) !== s.focus ? nameOf(s.focus) : (E.labelOf(s.focus) || s.focus);
@@ -300,10 +344,10 @@ function cardHTML(anim) {
       badge = `<span class="badge ${info.color}">${colorWord[info.color]}</span>`;
       const step = s.steps[info.mine];
       back = step.from && !s.done ? `<button class="back" data-go="${esc(step.from)}" aria-label="Back to ${esc(nameOf(step.from))}">← Back</button>` : "";
-      body = `<p class="via">${esc(info.fromName)} → <b>${esc(name)}</b></p><p class="fact">${esc(info.fact)}</p>${s.focus === GAME.targetId ? rewardHTML() : `<div class="meta">${distLine(s.focus)}</div>`}`;
+      body = `<p class="via">${esc(info.fromName)} → <b>${esc(name)}</b></p><p class="fact">${esc(info.fact)}</p>${s.focus === GAME.targetId ? rewardHTML() : `<div class="meta">${distLine(s.focus)}</div>`}${jumpsHTML(s.focus, info.key)}`;
     } else if (info) {
       tag = info.ref ? `Claude's route · ${esc(name)}` : info.onlyExamples ? `Example route · ${esc(name)}` : `Found by others · ${esc(name)}`;
-      body = `<p class="via">${esc(info.fromName)} → <b>${esc(name)}</b></p><p class="fact">${esc(info.fact)}</p>${info.people ? `<div class="meta"><b>${info.people}</b> ${info.people === 1 ? "route goes" : "routes go"} here${info.onlyExamples ? ", all of them examples written for this prototype" : ""}.</div>` : ""}`;
+      body = `<p class="via">${esc(info.fromName)} → <b>${esc(name)}</b></p><p class="fact">${esc(info.fact)}</p>${info.people ? `<div class="meta"><b>${info.people}</b> ${info.people === 1 ? "route goes" : "routes go"} here${info.onlyExamples ? ", all of them examples written for this prototype" : ""}.</div>` : ""}${jumpsHTML(s.focus, info.key)}`;
     } else {
       tag = esc(name);
       body = s.focus === GAME.targetId ? `<p class="fact">Today's target. Name stops that bring you closer to it.</p>` : `<p class="note">No story for this stop yet.</p>`;
