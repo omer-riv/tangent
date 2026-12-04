@@ -32,7 +32,7 @@ npm run typecheck
 
 - Set the API key: `npx wrangler secret put ANTHROPIC_API_KEY`, or in the dashboard under the Worker's Settings, Variables and Secrets.
 - The game lives at https://tangent.smalldetour.app (`routes` in `wrangler.jsonc`); `wrangler deploy` creates the DNS record and certificate.
-- `main` deploys to production. Every other branch gets a preview at `https://<preview-name>.tangent.smalldetour.app`, where the preview name is the branch name in lowercase with `/` turned into `-`. Previews share a scratch database, `tangent-preview`, which `wrangler preview` binds by the id in `wrangler.jsonc` (it doesn't create databases the way `wrangler deploy` does).
+- `main` deploys to production. Every other branch gets a preview at `https://<preview-name>.tangent.smalldetour.app`, where the preview name is the branch name in lowercase with `/` turned into `-`. Previews share a scratch database, `tangent-preview`, which `wrangler preview` binds by the id in `wrangler.jsonc` (it doesn't create databases the way `wrangler deploy` does). Previews don't get production's secrets either: they share their own API key, set once with `npx wrangler preview base-config secret put ANTHROPIC_API_KEY`, which takes effect from each preview's next build.
 
 ## Files
 
