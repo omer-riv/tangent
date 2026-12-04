@@ -251,6 +251,138 @@
      }
     ]
    }
+  ],
+  "d6": [
+   {
+    "pid": "example-3-d6",
+    "game": "d6",
+    "won": false,
+    "jumps": 4,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-octopus",
+      "to": "t-sushi",
+      "name": "Sushi",
+      "fromName": "Octopus",
+      "fact": "In Japan octopus, called tako, is a common sushi topping.",
+      "color": "grey"
+     },
+     {
+      "from": "t-sushi",
+      "to": "t-japan",
+      "name": "Japan",
+      "fromName": "Sushi",
+      "fact": "Sushi as we know it today grew up in Tokyo street stalls.",
+      "color": "grey"
+     },
+     {
+      "from": "t-japan",
+      "to": "t-pokemon",
+      "name": "Pokémon",
+      "fromName": "Japan",
+      "fact": "Pokémon was created in Japan, inspired by its creator's childhood love of collecting insects.",
+      "color": "grey"
+     },
+     {
+      "from": "t-pokemon",
+      "to": "t-pikachu",
+      "name": "Pikachu",
+      "fromName": "Pokémon",
+      "fact": "Pikachu is the most famous Pokémon, an electric mouse with red cheeks.",
+      "color": "yellow"
+     }
+    ]
+   }
+  ],
+  "d7": [
+   {
+    "pid": "example-3-d7",
+    "game": "d7",
+    "won": false,
+    "jumps": 4,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-pizza",
+      "to": "t-teenage-mutant-ninja-turtles",
+      "name": "Teenage Mutant Ninja Turtles",
+      "fromName": "Pizza",
+      "fact": "Pizza is the favourite food of the Teenage Mutant Ninja Turtles, who live in the sewers of New York.",
+      "color": "grey"
+     },
+     {
+      "from": "t-teenage-mutant-ninja-turtles",
+      "to": "t-new-york-city",
+      "name": "New York City",
+      "fromName": "Teenage Mutant Ninja Turtles",
+      "fact": "The Turtles' home, New York, is also where the first pizzeria in the US opened.",
+      "color": "grey"
+     },
+     {
+      "from": "t-new-york-city",
+      "to": "t-central-park",
+      "name": "Central Park",
+      "fromName": "New York City",
+      "fact": "Central Park is a huge green space in the middle of Manhattan, bigger than the country of Monaco.",
+      "color": "grey"
+     },
+     {
+      "from": "t-central-park",
+      "to": "t-squirrel",
+      "name": "Squirrel",
+      "fromName": "Central Park",
+      "fact": "Central Park is home to thousands of grey squirrels.",
+      "color": "yellow"
+     }
+    ]
+   }
+  ],
+  "d8": [
+   {
+    "pid": "example-3-d8",
+    "game": "d8",
+    "won": false,
+    "jumps": 4,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-cat",
+      "to": "t-garfield",
+      "name": "Garfield",
+      "fromName": "Cat",
+      "fact": "Garfield is a lazy, orange comic-strip cat who loves lasagna and hates Mondays.",
+      "color": "grey"
+     },
+     {
+      "from": "t-garfield",
+      "to": "t-lasagna",
+      "name": "Lasagna",
+      "fromName": "Garfield",
+      "fact": "Lasagna is a baked Italian dish of flat pasta sheets layered with sauce and cheese.",
+      "color": "grey"
+     },
+     {
+      "from": "t-lasagna",
+      "to": "t-italy",
+      "name": "Italy",
+      "fromName": "Lasagna",
+      "fact": "Italy is famous for its food, from pasta and pizza to gelato.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-italy",
+      "to": "t-gelato",
+      "name": "Gelato",
+      "fromName": "Italy",
+      "fact": "Gelato is Italian ice cream, churned more slowly than ordinary ice cream so it's denser.",
+      "color": "grey"
+     }
+    ]
+   }
   ]
  },
  "example": true,

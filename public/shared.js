@@ -19,6 +19,15 @@ export const GAMES = [
   { id: "d5", n: 5, start: "Woolly mammoth", target: "Velcro", emoji: "🦣 → 🧷",
     fact: "Woolly mammoths were still alive when the Great Pyramid was being built. The last of them lived on Wrangel Island, in the Arctic Ocean, until about 4,000 years ago.",
     targetFact: "Velcro was inspired by burrs. In 1941 the Swiss engineer George de Mestral studied the burdock burrs stuck to his dog's fur after a walk and copied their tiny hooks." },
+  { id: "d6", n: 6, start: "Octopus", target: "Moon", emoji: "🐙 → 🌕",
+    fact: "An octopus has three hearts and blue blood. Two of the hearts pump blood through the gills, and the third sends it round the rest of the body.",
+    targetFact: "There's no wind on the Moon, so the footprints the astronauts left there are probably still there, and could last for millions of years." },
+  { id: "d7", n: 7, start: "Pizza", target: "Mount Everest", emoji: "🍕 → 🏔️",
+    fact: "Hawaiian pizza wasn't invented in Hawaii. It was first made in 1962 in Ontario, Canada, by a Greek-born restaurant owner, Sam Panopoulos.",
+    targetFact: "The top of Mount Everest was once at the bottom of a sea: the rock near its summit holds fossils of tiny sea creatures." },
+  { id: "d8", n: 8, start: "Cat", target: "Coffee", emoji: "🐱 → ☕",
+    fact: "Cats can't taste sweetness. The gene for the sweet taste receptor doesn't work in cats, so sugar means nothing to them.",
+    targetFact: "Coffee beans aren't beans. They're the seeds of a red fruit called a coffee cherry, from a shrub that grows wild in Ethiopia." },
 ];
 
 export function slug(s) {

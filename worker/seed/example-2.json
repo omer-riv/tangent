@@ -211,6 +211,146 @@
      }
     ]
    }
+  ],
+  "d6": [
+   {
+    "pid": "example-2-d6",
+    "game": "d6",
+    "won": true,
+    "jumps": 5,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-octopus",
+      "to": "t-squid",
+      "name": "Squid",
+      "fromName": "Octopus",
+      "fact": "Squid are the octopus's close cousins: both are cephalopods, soft-bodied animals that can squirt ink to escape.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-squid",
+      "to": "t-bioluminescence",
+      "name": "Bioluminescence",
+      "fromName": "Squid",
+      "fact": "Many deep-sea squid glow in the dark, making their own light with chemicals in their bodies.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-bioluminescence",
+      "to": "t-firefly",
+      "name": "Firefly",
+      "fromName": "Bioluminescence",
+      "fact": "Fireflies glow with the same kind of chemical light, flashing patterns to find a mate.",
+      "color": "grey"
+     },
+     {
+      "from": "t-firefly",
+      "to": "t-night-sky",
+      "name": "Night sky",
+      "fromName": "Firefly",
+      "fact": "On a summer night fireflies blink under a sky full of stars.",
+      "color": "green"
+     },
+     {
+      "from": "t-night-sky",
+      "to": "t-moon",
+      "name": "Moon",
+      "fromName": "Night sky",
+      "fact": "The Moon is the brightest thing in the night sky, but it makes no light of its own: it reflects sunlight.",
+      "color": "green"
+     }
+    ]
+   }
+  ],
+  "d7": [
+   {
+    "pid": "example-2-d7",
+    "game": "d7",
+    "won": true,
+    "jumps": 4,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-pizza",
+      "to": "t-pineapple",
+      "name": "Pineapple",
+      "fromName": "Pizza",
+      "fact": "Pineapple on pizza is famously divisive; the Hawaiian pizza pairs it with ham.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-pineapple",
+      "to": "t-hawaii",
+      "name": "Hawaii",
+      "fromName": "Pineapple",
+      "fact": "Hawaii grew most of the world's canned pineapple for much of the 20th century.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-hawaii",
+      "to": "t-mauna-kea",
+      "name": "Mauna Kea",
+      "fromName": "Hawaii",
+      "fact": "Mauna Kea, a volcano in Hawaii, is the tallest mountain on Earth measured from its base on the sea floor: over 10,000 metres.",
+      "color": "green"
+     },
+     {
+      "from": "t-mauna-kea",
+      "to": "t-mount-everest",
+      "name": "Mount Everest",
+      "fromName": "Mauna Kea",
+      "fact": "Mount Everest is the highest mountain above sea level, at 8,849 metres, though Mauna Kea is taller from base to top.",
+      "color": "green"
+     }
+    ]
+   }
+  ],
+  "d8": [
+   {
+    "pid": "example-2-d8",
+    "game": "d8",
+    "won": true,
+    "jumps": 4,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-cat",
+      "to": "t-lion",
+      "name": "Lion",
+      "fromName": "Cat",
+      "fact": "Lions are big cats: they belong to the same family as house cats, the Felidae.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-lion",
+      "to": "t-africa",
+      "name": "Africa",
+      "fromName": "Lion",
+      "fact": "Almost all of the world's wild lions live in Africa.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-africa",
+      "to": "t-ethiopia",
+      "name": "Ethiopia",
+      "fromName": "Africa",
+      "fact": "Ethiopia, in the Horn of Africa, is home to the Ethiopian lion, a rare kind with a dark, thick mane.",
+      "color": "green"
+     },
+     {
+      "from": "t-ethiopia",
+      "to": "t-coffee",
+      "name": "Coffee",
+      "fromName": "Ethiopia",
+      "fact": "The coffee plant grows wild in the forests of Ethiopia, where people were drinking coffee long before it reached Europe.",
+      "color": "green"
+     }
+    ]
+   }
   ]
  },
  "example": true,

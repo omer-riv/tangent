@@ -187,6 +187,106 @@
      }
     ]
    }
+  ],
+  "d6": [
+   {
+    "pid": "example-1-d6",
+    "game": "d6",
+    "won": true,
+    "jumps": 3,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-octopus",
+      "to": "t-ocean",
+      "name": "Ocean",
+      "fromName": "Octopus",
+      "fact": "Octopuses live in every ocean on Earth, from warm coral reefs to the freezing deep sea.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-ocean",
+      "to": "t-tide",
+      "name": "Tide",
+      "fromName": "Ocean",
+      "fact": "The ocean rises and falls twice a day in tides, as the water is pulled back and forth.",
+      "color": "green"
+     },
+     {
+      "from": "t-tide",
+      "to": "t-moon",
+      "name": "Moon",
+      "fromName": "Tide",
+      "fact": "Tides are caused mostly by the Moon: its gravity tugs on the oceans, making a bulge of water that follows it round the Earth.",
+      "color": "green"
+     }
+    ]
+   }
+  ],
+  "d7": [
+   {
+    "pid": "example-1-d7",
+    "game": "d7",
+    "won": true,
+    "jumps": 3,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-pizza",
+      "to": "t-cheese",
+      "name": "Cheese",
+      "fromName": "Pizza",
+      "fact": "Most pizzas are topped with mozzarella, a soft cheese first made from the milk of water buffalo in southern Italy.",
+      "color": "yellow"
+     },
+     {
+      "from": "t-cheese",
+      "to": "t-yak",
+      "name": "Yak",
+      "fromName": "Cheese",
+      "fact": "In the Himalayas people make cheese, butter and tea from the milk of yaks, shaggy cattle that thrive high in the mountains.",
+      "color": "green"
+     },
+     {
+      "from": "t-yak",
+      "to": "t-mount-everest",
+      "name": "Mount Everest",
+      "fromName": "Yak",
+      "fact": "Yaks carry climbers' tents, food and gear up to Everest Base Camp, about 5,300 metres up.",
+      "color": "green"
+     }
+    ]
+   }
+  ],
+  "d8": [
+   {
+    "pid": "example-1-d8",
+    "game": "d8",
+    "won": true,
+    "jumps": 2,
+    "at": 1796380000000,
+    "example": true,
+    "steps": [
+     {
+      "from": "t-cat",
+      "to": "t-civet",
+      "name": "Civet",
+      "fromName": "Cat",
+      "fact": "Civets are small, cat-like animals from Asia and Africa, sometimes called civet cats, though they aren't really cats.",
+      "color": "green"
+     },
+     {
+      "from": "t-civet",
+      "to": "t-coffee",
+      "name": "Coffee",
+      "fromName": "Civet",
+      "fact": "Kopi luwak, one of the world's priciest coffees, is made from coffee cherries that civets have eaten and then pooped out.",
+      "color": "green"
+     }
+    ]
+   }
   ]
  },
  "example": true,
