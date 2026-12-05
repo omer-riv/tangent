@@ -759,6 +759,12 @@ const E = (() => {
     return { x0: 0, x1: Math.max(260, card.left - 16), y0: top, y1: H - bot, card };
   }
   const C0 = new V();
+  // The stop the card is about once the map is revealed, or null when it shows the results
+  function exploring() {
+    const s = st();
+    if (!S.started || !s.revealed || !subjectId) return null;
+    return nodes.find(n => n.id === subjectId) || null;
+  }
   function frameGoal(R) {
     const s = st();
     let set = nodes, center;
@@ -769,6 +775,9 @@ const E = (() => {
       set = nodes.filter(n => ids.has(n.id));
       const sn = nodes.find(n => n.id === subjectId);
       center = sn ? sn.pos : C0;
+    } else if (exploring()) {
+      // Exploring the finished map from the cards: keep all of it in view, centred on the stop being read
+      center = exploring().pos;
     } else {
       C0.set(0, 0, 0); set.forEach(n => C0.add(n.pos)); C0.multiplyScalar(1 / Math.max(1, set.length)); center = C0;
     }
@@ -795,7 +804,7 @@ const E = (() => {
     const tanH = 2 * Math.tan(FOV / 2);
     nodes.forEach(n => {
       const v = n.vis, lab = v.lab;
-      const isFocus = n.id === focusId && n.kind !== "crowd";
+      const isFocus = n.id === focusId && (n.kind !== "crowd" || s.revealed);
       const isHl = n.id === hlId || n.id === hoverId;
       const show = S.started && (n.look.always || isFocus || isHl);
       if (!show || v.scale < 0.2) { lab.visible = false; return; }
@@ -810,6 +819,7 @@ const E = (() => {
       lab.scale.set(wpx / pxPerUnit, hpx / pxPerUnit, 1);
       const orbPx = n.look.size * v.scale * pxPerUnit;
       lab.center.set(0.5, 1 + (orbPx + 3) / hpx);
+      if (lab.material.depthTest === isFocus) { lab.material.depthTest = !isFocus; lab.renderOrder = isFocus ? 10 : 0; lab.material.needsUpdate = true; }
       lab.material.opacity = isFocus || isHl ? 1 : Math.max(0.88, Math.min(1, 1.7 - dist / (rig.radius * 1.3)));
       lab.visible = true;
     });
@@ -892,6 +902,10 @@ const E = (() => {
   }
 
   // main loop
+  // Marks the stop being explored: a steady ring and one that keeps spreading out from it
+  const marker = sprite(tex.ring, { blending: add, color: 0xffb38a, depthTest: false }), markerIn = sprite(tex.ring, { color: 0xffd2bd, depthTest: false });
+  marker.renderOrder = markerIn.renderOrder = 9; marker.visible = markerIn.visible = false;
+  scene.add(marker, markerIn);
   const easeBack = t => { const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
   function frame(now) {
     requestAnimationFrame(frame);
@@ -912,13 +926,26 @@ const E = (() => {
       v.core.scale.setScalar(sz * 1.3 * sc);
       v.hit.scale.setScalar(Math.max(sz * 3.2, 11));
     });
+    {
+      const ex = exploring();
+      marker.visible = markerIn.visible = !!ex && ex.vis.scale > 0.5;
+      if (ex) {
+        const u = RM ? 0.5 : (time * 0.7) % 1, sz = ex.look.size;
+        marker.position.copy(ex.pos);
+        const r = Math.max(sz * 4.4, 22);
+        marker.scale.setScalar(r * (1 + u * 1.6));
+        marker.material.opacity = 1 - u;
+        markerIn.position.copy(ex.pos); markerIn.scale.setScalar(r);
+      }
+    }
     dying = dying.filter(v => { const t = (time - v.dieAt) / 0.3; if (t >= 1) { disposeVis(v); return false; } v.grp.scale.setScalar(Math.max(0.001, 1 - t)); v.lab.visible = false; return true; });
     links.forEach(l => {
       const v = l.vis, a = v.line.geometry.attributes.position.array;
       for (let i = 0; i <= SEG; i++) { curvePoint(l, i / SEG, OUT); a[i * 3] = OUT.x; a[i * 3 + 1] = OUT.y; a[i * 3 + 2] = OUT.z; }
       v.line.geometry.attributes.position.needsUpdate = true;
       const appear = Math.max(0, Math.min(1, (time - v.born) / 0.6));
-      const lit = hlId && (l.s.id === hlId || l.t.id === hlId);
+      const ex = exploring();
+      const lit = (hlId && (l.s.id === hlId || l.t.id === hlId)) || (ex && l.kind !== "pull" && (l.s.id === ex.id || l.t.id === ex.id));
       v.line.material.opacity = Math.min(1, v.op * appear * (lit ? 2.5 : 1));
       if (v.pulse) { curvePoint(l, ((time * 0.45 + (l.me ? l.order : (l.bestOrder || 0)) * 0.21) % 1), OUT); v.pulse.position.copy(OUT); v.pulse.material.opacity = 0.9 * appear; }
     });
