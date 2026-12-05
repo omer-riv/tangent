@@ -192,8 +192,46 @@ function spec() {
       });
     }
   }
+  if (s.revealed) markRoutes(s, N, L);
   const subject = s.pending ? "ghost" : (s.focus === "results" ? null : s.focus);
   return { nodes: [...N.values()], links: [...L.values()], subject };
+}
+
+// Once the map is revealed, every stop and jump learns which routes went through it (so tapping a
+// stop can light those routes end to end), how far along those routes it sits (so the map can lay
+// itself out from the start to the target), and the busiest stops keep their labels.
+function markRoutes(s, N, L) {
+  const paths = [];
+  paths.push({ key: "me", steps: s.steps, won: s.won });
+  ((s.crowd && s.crowd.routes) || []).forEach((r, i) => paths.push({ key: "c" + i, steps: r.steps, won: !!r.won }));
+  if (s.ref) {
+    let prev = GAME.startId;
+    paths.push({ key: "ref", won: true, steps: s.ref.map(c => { const x = { from: prev, to: tid(c.name) }; prev = x.to; return x; }) });
+  }
+  const along = new Map();
+  paths.forEach(p => {
+    const n = p.steps.length;
+    p.steps.forEach((x, j) => {
+      const l = L.get(x.from + ">" + x.to), nd = N.get(x.to);
+      if (l) (l.rs ||= new Set()).add(p.key);
+      if (!nd) return;
+      (nd.rs ||= new Set()).add(p.key);
+      // A route that arrived spans the whole way; one that stopped short ends before the target.
+      const a = along.get(x.to) || [0, 0];
+      a[0] += p.won ? (j + 1) / n : (j + 1) / (n + 1); a[1]++;
+      along.set(x.to, a);
+    });
+  });
+  N.forEach(nd => {
+    if (nd.kind === "start") { nd.depth = 0; nd.rs = new Set(paths.map(p => p.key)); return; }
+    if (nd.kind === "target") { nd.depth = 1; return; }
+    const a = along.get(nd.id);
+    if (a) nd.depth = a[0] / a[1];
+  });
+  const crowd = [...N.values()].filter(nd => nd.kind === "crowd" && nd.rs && nd.rs.size >= 2)
+    .sort((a, b) => b.rs.size - a.rs.size).slice(0, isPhone() ? 6 : 12);
+  crowd.forEach(nd => { nd.major = true; });
+  if (!isPhone()) N.forEach(nd => { if (nd.rs && nd.rs.has("ref")) nd.major = true; });
 }
 
 // Every jump that touches a stop, in and out: yours, Claude's route, and other players' once the
@@ -306,7 +344,7 @@ function resultsHTML() {
   else {
     const won = routes.filter(r => r.won).length;
     const ex = routes.filter(r => r.example).length;
-    crowdLine = `<p class="note">${routes.length} other ${routes.length === 1 ? "route" : "routes"} so far${ex ? ` (${ex === routes.length ? (ex === 1 ? "it's an example" : "all examples") : `${ex} of them examples`} written for this prototype)` : ""}, ${won} reached ${esc(GAME.target)}.${BEST_ROUTE && !BEST_ROUTE.mine ? ` The shortest route took ${BEST_ROUTE.steps.length} jump${BEST_ROUTE.steps.length === 1 ? "" : "s"}.` : ""} Brighter threads are hops more people took. Tap any stop to read its story.</p>`;
+    crowdLine = `<p class="note">${routes.length} other ${routes.length === 1 ? "route" : "routes"} so far${ex ? ` (${ex === routes.length ? (ex === 1 ? "it's an example" : "all examples") : `${ex} of them examples`} written for this prototype)` : ""}, ${won} reached ${esc(GAME.target)}.${BEST_ROUTE && !BEST_ROUTE.mine ? ` The shortest route took ${BEST_ROUTE.steps.length} jump${BEST_ROUTE.steps.length === 1 ? "" : "s"}.` : ""} Brighter threads are hops more people took. Tap any stop to light up every route through it and read its story.</p>`;
   }
   const refList = s.ref
     ? `<ol class="chain">${s.ref.map((c, i) => `<li><button data-focus="${esc(tid(c.name))}"><span class="n" style="color:var(--mint)">${pad2(i + 1)}</span><span><b>${esc(c.name)}</b><br><span class="sm">${esc(c.fact)}</span></span></button></li>`).join("")}</ol>`
@@ -527,6 +565,7 @@ const E = (() => {
 
   const rig = { target: new V(), radius: 1600, theta: 0.8, phi: 1.05, thetaGoal: 0.8, phiGoal: 1.15, ox: 0, oy: 0 };
   let lastInteract = -1e9, time = 0, last = performance.now(), introUntil = 0, zoomMul = 1;
+  let facedAxis = false;
   let nodes = [], links = [], linkVis = new Map(), subjectId = null, hlId = null, hoverId = null, dying = [];
   const fx = [];
   const store = () => st().nodes;
@@ -539,7 +578,7 @@ const E = (() => {
     if (n.kind === "start") return { ...L, color: 0xfff3ea, glow: 0xff9e7a, size: 9, halo: 0.95, core: true, cls: "start" };
     if (n.kind === "target") return { ...L, map: s.won || s.revealed ? tex.disc : tex.ring, color: 0xff6a5c, glow: 0xff6a5c, size: 8, halo: 0.85, core: s.won, cls: "target", pulse: !s.won };
     if (n.kind === "ghost") return { ...L, map: tex.dash, color: 0xeeeaff, glow: 0xffc2a8, size: 6, halo: 0.55, cls: "unseen", pulse: true };
-    if (n.kind === "crowd") return { ...L, color: 0xa9a3d6, glow: 0x7c78a8, size: 4.8, halo: 0.25, cls: "crowd" };
+    if (n.kind === "crowd") return { ...L, color: 0xa9a3d6, glow: 0x7c78a8, size: 4.8, halo: 0.25, cls: "crowd", always: !!n.major };
     const c = heat3(warmthOf(s.dist[n.id]));
     return { ...L, color: c, glow: c, size: 6.5, halo: 0.7, core: true, cls: "explored" };
   }
@@ -619,7 +658,7 @@ const E = (() => {
         map.set(n.id, o); changed = true;
       }
       if (o.kind !== n.kind) changed = true;
-      for (const k of ["crowd", "delay", "label", "parent"]) delete o[k];
+      for (const k of ["crowd", "delay", "label", "parent", "rs", "depth", "major"]) delete o[k];
       Object.assign(o, n);
       if (!o.vis) { o.vis = makeVis(o); o.vis.born = time + (o.delay || 0) / 1000; }
       o.look = look(o);
@@ -662,6 +701,8 @@ const E = (() => {
       return o;
     }).filter(l => l.s && l.t);
     for (const [key, v] of [...linkVis.entries()]) if (!keepL.has(key)) { world.remove(v.line); v.line.geometry.dispose(); v.line.material.dispose(); if (v.pulse) { world.remove(v.pulse); v.pulse.material.dispose(); } linkVis.delete(key); }
+    if (s.revealed && !facedAxis) { facedAxis = true; rig.thetaGoal = Math.round(rig.thetaGoal / (2 * Math.PI)) * 2 * Math.PI; rig.phiGoal = 1.3; }
+    if (!s.revealed) facedAxis = false;
     if (sp.subject !== subjectId) { subjectId = sp.subject; if (S.started && !s.revealed && subjectId === "ghost") rig.thetaGoal += 0.3; }
     if (changed) alpha = Math.max(alpha, 0.9);
   }
@@ -670,9 +711,10 @@ const E = (() => {
   let alpha = 1;
   const weight = n => n.kind === "start" ? 3 : n.kind === "topic" || n.kind === "target" ? 2 : n.kind === "crowd" ? 1 : 0.9;
   const tmp = new V();
+  const AXIS = 300;
   function step() {
     if (alpha < 0.003) return;
-    const N = nodes.length;
+    const N = nodes.length, axis = st().revealed;
     for (let i = 0; i < N; i++) {
       const a = nodes[i], wa = weight(a);
       for (let j = i + 1; j < N; j++) {
@@ -692,14 +734,20 @@ const E = (() => {
       l.s.vel.add(tmp); l.t.vel.sub(tmp);
     });
     nodes.forEach(n => {
-      n.vel.addScaledVector(n.pos, -0.0014 * alpha);
+      if (axis) {
+        n.vel.y -= n.pos.y * 0.0014 * alpha; n.vel.z -= n.pos.z * 0.0014 * alpha;
+        if (n.depth != null) n.vel.x += (n.depth * AXIS - n.pos.x) * 0.03 * alpha;
+      } else n.vel.addScaledVector(n.pos, -0.0014 * alpha);
       n.vel.multiplyScalar(0.8);
       if (n.vel.length() > 8) n.vel.setLength(8);
-      if (n.kind === "start") { n.pos.set(0, 0, 0); n.vel.set(0, 0, 0); } else n.pos.add(n.vel);
+      if (n.kind === "start") { n.pos.set(0, 0, 0); n.vel.set(0, 0, 0); }
+      else if (axis && n.kind === "target") { n.pos.lerp(TARGET_AT, 0.06); n.vel.set(0, 0, 0); }
+      else n.pos.add(n.vel);
     });
     alpha *= 0.988;
   }
 
+  const TARGET_AT = new V(AXIS, 0, 0);
   const P0 = new V(), P1 = new V(), M = new V(), OUT = new V();
   function curvePoint(l, t, out) {
     P0.copy(l.s.pos); P1.copy(l.t.pos);
@@ -786,8 +834,10 @@ const E = (() => {
         C0.set(0, 0, 0); set.forEach(n => C0.add(n.pos)); C0.multiplyScalar(1 / set.length); center = C0;
       }
     } else if (exploring()) {
-      // Exploring the finished map from the cards: keep all of it in view, centred on the stop being read
-      center = exploring().pos;
+      // Exploring the finished map from the cards: frame the routes through the stop being read
+      const lr = routesThrough(exploring().id);
+      if (lr) set = nodes.filter(n => lr.nodes.has(n.id));
+      C0.set(0, 0, 0); set.forEach(n => C0.add(n.pos)); C0.multiplyScalar(1 / Math.max(1, set.length)); center = C0;
     } else {
       C0.set(0, 0, 0); set.forEach(n => C0.add(n.pos)); C0.multiplyScalar(1 / Math.max(1, set.length)); center = C0;
     }
@@ -816,7 +866,8 @@ const E = (() => {
       const v = n.vis, lab = v.lab;
       const isFocus = n.id === focusId && (n.kind !== "crowd" || s.revealed);
       const isHl = n.id === hlId || n.id === hoverId;
-      const show = S.started && (n.look.always || isFocus || isHl);
+      // While routes are lit, only their stops keep labels
+      const show = S.started && (isFocus || isHl || (lit ? lit.nodes.has(n.id) : n.look.always));
       if (!show || v.scale < 0.2) { lab.visible = false; return; }
       const cls = n.look.cls + (isFocus ? " focus" : "") + (isHl && !isFocus ? " hl" : "");
       const text = n.label || "";
@@ -887,6 +938,22 @@ const E = (() => {
     setTimeout(() => { burst(targetId, 0xff6a5c, 70); burst(targetId, 0xffc76b, 50); pulse(targetId); burst(GAME.startId, 0xffd2bd, 40); }, dur(me.length * 140 + 100));
   }
   function hl(id) { hlId = id; }
+  // The routes through the stop under the pointer, or the one being read, with all their stops and jumps
+  let lit = null;
+  const litCache = new Map();
+  function routesThrough(id) {
+    const n = id && st().revealed && nodes.find(x => x.id === id);
+    if (!n || !n.rs) return null;
+    const key = id + "|" + nodes.length + "|" + links.length;
+    if (litCache.has(key)) return litCache.get(key);
+    if (litCache.size > 200) litCache.clear();
+    const out = { nodes: new Set([id]), links: new Set() };
+    links.forEach(l => { if (l.rs && [...l.rs].some(k => n.rs.has(k))) { out.links.add(l.key); out.nodes.add(l.s.id); out.nodes.add(l.t.id); } });
+    litCache.set(key, out);
+    return out;
+  }
+  // Hovering a stop lights its routes; otherwise the stop being read does
+  function litRoutes() { const ex = exploring(); return (lit = routesThrough(hoverId || hlId) || routesThrough(ex && ex.id)); }
   // swing the camera so it looks at an answer from the side away from the thread that leads in
   function aim(id) {
     const n = store().get(id), l = links.find(x => x.t.id === id && x.kind === "hop");
@@ -922,6 +989,7 @@ const E = (() => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
     const s = st();
     step(); step();
+    const litRoutesNow = litRoutes();
     nodes.forEach(n => {
       const v = n.vis, L = n.look;
       const t = (time - v.born) / 0.75;
@@ -929,10 +997,12 @@ const E = (() => {
       v.grp.position.copy(n.pos);
       const sc = v.scale, sz = L.size;
       const pul = L.pulse && !RM ? 0.75 + 0.35 * Math.sin(time * 3.2) : 1;
-      const lit = n.id === hlId || n.id === hoverId || n.id === subjectId;
+      const lit = n.id === hlId || n.id === hoverId || n.id === subjectId, lit2 = litRoutesNow;
       v.body.scale.setScalar(sz * 2 * sc * (lit && n.kind !== "start" ? 1.2 : 1));
       v.halo.scale.setScalar(sz * 7.5 * sc * pul * (lit ? 1.3 : 1));
-      v.halo.material.opacity = Math.min(1, L.halo * (lit ? 1.6 : 1));
+      const dim = lit2 && !lit2.nodes.has(n.id);
+      v.halo.material.opacity = Math.min(1, L.halo * (lit ? 1.6 : 1)) * (dim ? 0.2 : 1);
+      v.body.material.opacity = dim ? 0.3 : 1;
       v.core.scale.setScalar(sz * 1.3 * sc);
       v.hit.scale.setScalar(Math.max(sz * 3.2, 11));
     });
@@ -956,7 +1026,9 @@ const E = (() => {
       const appear = Math.max(0, Math.min(1, (time - v.born) / 0.6));
       const ex = exploring();
       const lit = (hlId && (l.s.id === hlId || l.t.id === hlId)) || (ex && l.kind !== "pull" && (l.s.id === ex.id || l.t.id === ex.id));
-      v.line.material.opacity = Math.min(1, v.op * appear * (lit ? 2.5 : 1));
+      const onRoute = litRoutesNow && litRoutesNow.links.has(l.key);
+      const op = !litRoutesNow ? v.op * (lit ? 2.5 : 1) : onRoute ? Math.max(0.55, v.op) * 1.6 : v.op * 0.12;
+      v.line.material.opacity = Math.min(1, op * appear);
       if (v.pulse) { curvePoint(l, ((time * 0.45 + (l.me ? l.order : (l.bestOrder || 0)) * 0.21) % 1), OUT); v.pulse.position.copy(OUT); v.pulse.material.opacity = 0.9 * appear; }
     });
     for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; if (time < f.t0) continue; if (f.tick((time - f.t0) / f.len)) fx.splice(i, 1); }
@@ -966,7 +1038,7 @@ const E = (() => {
     rig.target.lerp(g.center, k);
     rig.radius += (g.dist * zoomMul - rig.radius) * k;
     const reading = S.started && !s.revealed && !S.min;
-    if (!RM && !reading && time - lastInteract > 6 && ptrs.size === 0) rig.thetaGoal += dt * (S.started ? 0.05 : 0.09);
+    if (!RM && !reading && !s.revealed && time - lastInteract > 6 && ptrs.size === 0) rig.thetaGoal += dt * (S.started ? 0.05 : 0.09);
     rig.theta += (rig.thetaGoal - rig.theta) * (1 - Math.exp(-dt * 3.2));
     rig.phi += (rig.phiGoal - rig.phi) * (1 - Math.exp(-dt * 3.2));
     rig.ox += (g.ox - rig.ox) * k; rig.oy += (g.oy - rig.oy) * k;
