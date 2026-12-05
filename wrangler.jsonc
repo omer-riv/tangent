@@ -27,6 +27,7 @@
   ],
   // The Anthropic API key is a secret: `wrangler secret put ANTHROPIC_API_KEY`, or in the
   // dashboard under the Worker's Settings > Variables and Secrets. Locally, put it in .dev.vars.
+  // ROUTE_TOKEN, also a secret, lets you POST Claude's own route to /api/route.
   "observability": { "enabled": true },
   // Branch builds run `wrangler preview`, which needs this block. Previews don't inherit the
   // bindings above, so each one is declared again here. They share one scratch database.

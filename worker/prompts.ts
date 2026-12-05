@@ -1,4 +1,5 @@
 // What Tangent asks Claude, and the shape of each reply. The wording is the prototype's.
+// Claude's own route isn't asked here: it's written in a Claude session and posted to POST /api/route.
 
 import type { Game } from "../public/shared.js";
 
@@ -46,32 +47,5 @@ export const DISTANCE_SCHEMA = {
   type: "object",
   properties: { distance: { type: "integer" } },
   required: ["distance"],
-  additionalProperties: false,
-};
-
-export function routePrompt(game: Game): string {
-  return `Tangent is a trivia game. Players travel from a start topic to a target topic by naming topics, where each hop needs a direct, true, specific connection to the previous stop.
-
-Start: "${game.start}"
-Target: "${game.target}"
-
-Give one short, solid chain of 3 to 5 hops from ${game.start} to ${game.target}. Each hop names one topic: a specific thing or a general idea. Prefer surprising but accurate links. For each, give its name and one sentence, at most 35 words, on how it connects to the previous stop.
-The first item connects to "${game.start}" and the last item is "${game.target}".`;
-}
-
-export const ROUTE_SCHEMA = {
-  type: "object",
-  properties: {
-    chain: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: { name: { type: "string" }, fact: { type: "string" } },
-        required: ["name", "fact"],
-        additionalProperties: false,
-      },
-    },
-  },
-  required: ["chain"],
   additionalProperties: false,
 };

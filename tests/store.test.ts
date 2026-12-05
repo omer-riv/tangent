@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { GAMES, slug, tid } from "../public/shared.js";
-import { PLAYS_KEPT, addPlay, clampDist, cleanRoute, linkKey, routesFor, type Route } from "../worker/store";
+import { GAMES, gameById, slug, tid } from "../public/shared.js";
+import { PLAYS_KEPT, addPlay, clampDist, cleanChain, cleanRoute, linkKey, routesFor, type Route } from "../worker/store";
 import example1 from "../worker/seed/example-1.json";
 import example2 from "../worker/seed/example-2.json";
 import example3 from "../worker/seed/example-3.json";
@@ -46,6 +46,31 @@ describe("cleanRoute", () => {
     expect(r.won).toBe(false);
     expect(r.steps[0].fact).toHaveLength(400);
     expect(r.steps[0].color).toBe("grey");
+  });
+});
+
+describe("cleanChain", () => {
+  const d3 = gameById("d3")!;
+  const stop = (name: string, fact = "A fact.") => ({ name, fact });
+  it("keeps a good route and gives its last stop the target's name", () => {
+    expect(cleanChain([stop("Jaws"), stop("the  William   Shakespeare")], d3))
+      .toEqual([stop("Jaws"), stop("William Shakespeare")]);
+  });
+  it("drops a leading copy of the start", () => {
+    expect(cleanChain([stop("Shark"), stop("William Shakespeare")], d3)).toEqual([stop("William Shakespeare")]);
+  });
+  it("refuses a route that misses the target, repeats a stop, runs long or leaves a fact out", () => {
+    expect(cleanChain([stop("Jaws")], d3)).toBeNull();
+    expect(cleanChain([stop("Jaws"), stop("jaws"), stop("William Shakespeare")], d3)).toBeNull();
+    expect(cleanChain([stop("Jaws"), stop("Shark"), stop("William Shakespeare")], d3)).toBeNull();
+    expect(cleanChain(["a", "b", "c", "d", "e", "f"].map(n => stop(n)).concat([stop("William Shakespeare")]), d3)).toBeNull();
+    expect(cleanChain([stop("Jaws", ""), stop("William Shakespeare")], d3)).toBeNull();
+    expect(cleanChain("Jaws", d3)).toBeNull();
+    expect(cleanChain([], d3)).toBeNull();
+  });
+  it("caps what a stop can hold", () => {
+    const c = cleanChain([stop("Jaws", "x".repeat(900)), stop("William Shakespeare")], d3)!;
+    expect(c[0].fact).toHaveLength(300);
   });
 });
 

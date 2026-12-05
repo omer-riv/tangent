@@ -1,7 +1,7 @@
 // The shared store's rules, kept apart from D1 so they can be tested: what a saved route may
 // hold, how one player's routes are kept, and how everyone's routes are read back for a puzzle.
 
-import { gameById, slug } from "../public/shared.js";
+import { MAX_JUMPS, gameById, slug, tid, type Game } from "../public/shared.js";
 
 export interface Step { from: string; to: string; name: string; fromName: string; fact: string; color: string }
 export interface Route { pid: string; game: string; won: boolean; jumps: number; at: number; example?: boolean; steps: Step[] }
@@ -65,4 +65,30 @@ export function routesFor(players: { uid: string; player: Player }[], gameId: st
     const clean = cleanRoute(r);
     return clean ? [{ ...clean, id: uid + ":" + i, example: !!(player.example || r.example) }] : [];
   }));
+}
+
+/** One stop on Claude's own route: its name and how it connects to the stop before. */
+export interface RefStop { name: string; fact: string }
+
+/**
+ * Claude's route for a puzzle as it was posted, cleaned, or null when it can't be one: one to
+ * six stops after the start, none repeated, the last one the puzzle's target. A leading copy of
+ * the start is dropped, and the last stop takes the target's own name.
+ */
+export function cleanChain(raw: unknown, game: Game): RefStop[] | null {
+  if (!Array.isArray(raw)) return null;
+  const chain: RefStop[] = [];
+  for (const x of raw) {
+    if (!x || typeof x !== "object") return null;
+    const s = x as Record<string, unknown>;
+    const name = text(s.name, 60), fact = text(s.fact, 300);
+    if (!name || !fact) return null;
+    chain.push({ name, fact });
+  }
+  if (chain.length && tid(chain[0].name) === game.startId) chain.shift();
+  if (!chain.length || chain.length > MAX_JUMPS) return null;
+  const ids = chain.map(c => tid(c.name));
+  if (ids.at(-1) !== game.targetId || new Set([game.startId, ...ids]).size !== ids.length + 1) return null;
+  chain[chain.length - 1].name = game.target;
+  return chain;
 }

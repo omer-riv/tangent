@@ -310,7 +310,7 @@ function resultsHTML() {
   }
   const refList = s.ref
     ? `<ol class="chain">${s.ref.map((c, i) => `<li><button data-focus="${esc(tid(c.name))}"><span class="n" style="color:var(--mint)">${pad2(i + 1)}</span><span><b>${esc(c.name)}</b><br><span class="sm">${esc(c.fact)}</span></span></button></li>`).join("")}</ol>`
-    : s.refLoading ? `<p class="note">Claude is finding its own route…</p>` : `<p class="note">Claude's route isn't available in this view.</p>`;
+    : s.refLoading ? `<p class="note">Loading Claude's route…</p>` : `<p class="note">Claude hasn't picked a route for this one yet.</p>`;
   const mine = `<ol class="chain">${s.steps.map((x, i) => `<li><button data-focus="${esc(x.to)}"><span class="n">${pad2(i + 1)}</span><span>${tile(x.color)} <b>${esc(nameOf(x.to))}</b><br><span class="sm">from ${esc(nameOf(x.from))}</span></span></button></li>`).join("")}</ol>`;
   return `${head}${tiles}
     <div class="legend"><span><i style="background:#ffc7ad"></i>Your path</span><span><i style="background:var(--mint)"></i>Claude's route</span><span><i style="background:var(--coral)"></i>Shortest route found</span><span><i style="background:rgba(185,177,255,.6)"></i>Other players</span></div>

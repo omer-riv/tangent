@@ -3,14 +3,15 @@
 //
 //   POST /api/judge     { game, from, fromName, typed } -> the verdict, with both stops' distances
 //   GET  /api/distance  ?game&id                        -> a stop's saved distance, if any
-//   GET  /api/route     ?game                           -> Claude's own route, asked once per puzzle
+//   GET  /api/route     ?game                           -> Claude's own route, if one has been posted
+//   POST /api/route     { game, chain }  + Bearer token -> store Claude's own route (written outside the game)
 //   GET  /api/routes    ?game                           -> everyone's finished routes for a puzzle
 //   POST /api/routes    { uid, route }                  -> save a finished route
 
 import Anthropic from "@anthropic-ai/sdk";
 import { gameById, tid, type Game } from "../public/shared.js";
-import { DISTANCE_SCHEMA, JUDGE_SCHEMA, ROUTE_SCHEMA, distancePrompt, judgePrompt, routePrompt } from "./prompts";
-import { PLAYER_ID, addPlay, clampDist, cleanRoute, linkKey, routesFor, type Player } from "./store";
+import { DISTANCE_SCHEMA, JUDGE_SCHEMA, distancePrompt, judgePrompt } from "./prompts";
+import { PLAYER_ID, addPlay, clampDist, cleanChain, cleanRoute, linkKey, routesFor, type Player } from "./store";
 import example1 from "./seed/example-1.json";
 import example2 from "./seed/example-2.json";
 import example3 from "./seed/example-3.json";
@@ -23,9 +24,11 @@ export interface Env {
   ANTHROPIC_API_KEY?: string;
   /** Only for local testing against a stand-in API. */
   ANTHROPIC_BASE_URL?: string;
+  /** Lets whoever runs the game post Claude's own route for a puzzle. Without it, nobody can. */
+  ROUTE_TOKEN?: string;
 }
 
-/** Judging and Claude's route need care; a distance is a quick guess. */
+/** Judging needs care; a distance is a quick guess. */
 const MODEL = "claude-opus-5-5";
 const QUICK_MODEL = "claude-haiku-5-5";
 
@@ -48,7 +51,8 @@ export default {
       switch (route) {
         case "POST /api/judge": return json(await judgeHop(req, env));
         case "GET /api/distance": return json(await savedDistance(url, env));
-        case "GET /api/route": return json(await claudeRoute(req, url, env));
+        case "GET /api/route": return json(await claudeRoute(url, env));
+        case "POST /api/route": return json(await postClaudeRoute(req, env));
         case "GET /api/routes": return json(await crowd(url, env));
         case "POST /api/routes": return json(await saveRoute(req, env));
         default: return fail("not_found", 404);
@@ -160,17 +164,31 @@ async function savedDistance(url: URL, env: Env) {
   return { distance: await topicDistance(env.DB, game, clean(url.searchParams.get("id"), 70)) };
 }
 
-async function claudeRoute(req: Request, url: URL, env: Env) {
+async function claudeRoute(url: URL, env: Env) {
   const game = gameOf(url.searchParams.get("game"));
   const row = await env.DB.prepare("SELECT chain FROM refs WHERE game = ?").bind(game.id).first<{ chain: string }>();
-  if (row) return { chain: JSON.parse(row.chain) };
-  await limit(req, env);
-  const r = await ask(env, routePrompt(game), ROUTE_SCHEMA, MODEL, "medium");
-  const chain = (Array.isArray(r.chain) ? r.chain : []).slice(0, 6)
-    .map((x: { name?: unknown; fact?: unknown }) => ({ name: clean(x?.name, 60), fact: clean(x?.fact, 300) }))
-    .filter((x: { name: string }) => x.name);
-  if (chain.length) await env.DB.prepare("INSERT OR IGNORE INTO refs (game, chain, at) VALUES (?, ?, ?)").bind(game.id, JSON.stringify(chain), Date.now()).run();
-  return { chain };
+  return { chain: row ? JSON.parse(row.chain) : [] };
+}
+
+/**
+ * Claude's own route is written outside the game (in a Claude session) and posted here by whoever
+ * runs it, with ROUTE_TOKEN. A new post replaces the puzzle's old route.
+ */
+async function postClaudeRoute(req: Request, env: Env) {
+  if (!env.ROUTE_TOKEN?.trim()) throw new Problem("forbidden", 403, "token_missing");
+  if (!sameText(req.headers.get("authorization") || "", "Bearer " + env.ROUTE_TOKEN.trim())) throw new Problem("forbidden", 403);
+  const b = await body(req);
+  const game = gameOf(b.game);
+  const chain = cleanChain(b.chain, game);
+  if (!chain) throw new Problem("bad_request", 400, `chain must be 1 to 6 { name, fact } stops after ${game.start}, none repeated, ending at ${game.target}`);
+  await env.DB.prepare("INSERT OR REPLACE INTO refs (game, chain, at) VALUES (?, ?, ?)").bind(game.id, JSON.stringify(chain), Date.now()).run();
+  return { ok: true, game: game.id, chain };
+}
+
+/** Compares a token without giving away, by how long it takes, how much of it was right. */
+function sameText(a: string, b: string): boolean {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  return x.byteLength === y.byteLength && crypto.subtle.timingSafeEqual(x, y);
 }
 
 async function crowd(url: URL, env: Env) {
