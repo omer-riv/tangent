@@ -11,6 +11,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { gameById, tid, type Game } from "../public/shared.js";
 import { DISTANCE_SCHEMA, JUDGE_SCHEMA, ROUTE_SCHEMA, distancePrompt, judgePrompt, routePrompt } from "./prompts";
 import { PLAYER_ID, addPlay, clampDist, cleanRoute, linkKey, routesFor, type Player } from "./store";
+import { STRESS, fakeClaudeRoute, fakeJudge, fakeRoutes } from "./stress";
 import example1 from "./seed/example-1.json";
 import example2 from "./seed/example-2.json";
 import example3 from "./seed/example-3.json";
@@ -122,6 +123,8 @@ async function judgeHop(req: Request, env: Env) {
   const game = gameOf(b.game);
   const from = clean(b.from, 70), typed = clean(b.typed, 60), fromName = clean(b.fromName, 60) || from;
   if (!/^t-[a-z0-9-]{1,60}$/.test(from) || !typed) throw new Problem("bad_request", 400);
+  // Preview branch: no Claude, nothing saved.
+  if (STRESS) return fakeJudge(game, from, typed);
   const key = linkKey(from, typed);
 
   // Links are topic to topic, so a hop judged in one puzzle is reused in every puzzle.
@@ -162,6 +165,8 @@ async function savedDistance(url: URL, env: Env) {
 
 async function claudeRoute(req: Request, url: URL, env: Env) {
   const game = gameOf(url.searchParams.get("game"));
+  // Preview branch: a canned route instead of asking Claude.
+  if (STRESS) return fakeClaudeRoute(game);
   const row = await env.DB.prepare("SELECT chain FROM refs WHERE game = ?").bind(game.id).first<{ chain: string }>();
   if (row) return { chain: JSON.parse(row.chain) };
   await limit(req, env);
@@ -177,7 +182,8 @@ async function crowd(url: URL, env: Env) {
   const game = gameOf(url.searchParams.get("game"));
   const { results } = await env.DB.prepare("SELECT uid, data FROM players ORDER BY at DESC LIMIT 500").all<{ uid: string; data: string }>();
   const players = results.map(r => ({ uid: r.uid, player: JSON.parse(r.data) as Player }));
-  return { routes: routesFor(players, game.id) };
+  // Preview branch: the made-up crowd goes in alongside whatever's in the store.
+  return { routes: [...routesFor(players, game.id), ...fakeRoutes(game).map((r, i) => ({ ...r, id: "stress:" + i }))] };
 }
 
 async function saveRoute(req: Request, env: Env) {
@@ -187,6 +193,8 @@ async function saveRoute(req: Request, env: Env) {
   if (!PLAYER_ID.test(uid) || uid.startsWith("example")) throw new Problem("bad_request", 400);
   const route = cleanRoute(b.route);
   if (!route) throw new Problem("bad_request", 400);
+  // Preview branch: placeholder routes stay out of the shared preview database.
+  if (STRESS) return { ok: true };
   const row = await env.DB.prepare("SELECT data FROM players WHERE uid = ?").bind(uid).first<{ data: string }>();
   const player = addPlay(row ? JSON.parse(row.data) as Player : null, route);
   await env.DB.prepare("INSERT INTO players (uid, data, at) VALUES (?, ?, ?) ON CONFLICT (uid) DO UPDATE SET data = excluded.data, at = excluded.at")
