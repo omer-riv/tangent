@@ -737,11 +737,16 @@ const E = (() => {
       if (pinch0) zoomMul = Math.max(0.25, Math.min(4, zoomMul * (pinch0 / d))); pinch0 = d; return;
     }
     rig.thetaGoal -= dx * 0.006; rig.phiGoal = Math.max(0.35, Math.min(2.75, rig.phiGoal - dy * 0.005));
-    if (moved > 30 && isPhone() && !S.min && S.started) { S.min = true; render(); }
   });
   const up = e => {
     ptrs.delete(e.pointerId); canvas.classList.remove("grabbing");
-    if (ptrs.size === 0 && downAt && moved < 7) { const id = hitAt(e.clientX, e.clientY); if (id) focusNode(id); }
+    // Turning the map leaves the card as it is. A tap on a stop opens its card; a tap on empty
+    // space folds the card down to its header, to leave the map to look at.
+    if (ptrs.size === 0 && downAt && moved < 7) {
+      const id = hitAt(e.clientX, e.clientY);
+      if (id) focusNode(id);
+      else if (S.started && !S.min) { S.min = true; render(); }
+    }
     if (ptrs.size < 2) pinch0 = 0;
     downAt = null;
   };
