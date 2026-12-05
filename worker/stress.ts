@@ -4,10 +4,12 @@
 // preview database isn't touched. Nothing on this branch asks Claude: a hop is always accepted
 // with a placeholder fact, and Claude's own route is a canned one.
 //
-// Sizes per puzzle, to compare: d1 50 routes, d2 100, d3 25, d4 150, the rest 50.
+// Puzzle 1 has a hand-written, realistic crowd of 55 routes (stress-d1.ts). The others are
+// generated, to compare sizes: d1 (unused) 50 routes, d2 100, d3 25, d4 150, the rest 50.
 
 import { tid, type Game } from "../public/shared.js";
 import type { Route, Step } from "./store";
+import { cleopatraCrowd } from "./stress-d1";
 
 const SIZES: Record<string, number> = { d1: 50, d2: 100, d3: 25, d4: 150 };
 
@@ -36,6 +38,8 @@ const cache = new Map<string, Route[]>();
 export function fakeRoutes(game: Game): Route[] {
   const hit = cache.get(game.id);
   if (hit) return hit;
+  // Puzzle 1 gets a hand-written, realistic crowd instead of generated noise.
+  if (game.id === "d1") { const r = cleopatraCrowd(tid, 1796380000000); cache.set(game.id, r); return r; }
   const count = SIZES[game.id] ?? 50;
   const rand = rng(game.n * 7919);
   const pick = <T>(xs: T[]) => xs[Math.floor(rand() * xs.length)];
