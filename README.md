@@ -59,7 +59,7 @@ npm run typecheck
 
 The prompts live in the Worker, not the page, so the API can only be used to play, and players can't write verdicts into the store. Calls that would ask Claude are limited to 20 a minute per visitor (`CLAUDE_LIMIT`); saved links don't count.
 
-Judging and Claude's route use Claude Opus 5.5 (low and medium effort), with the API's server-side fallback on if a safety check declines one. A stop's distance, when the judge didn't give one, is a quick guess from Claude Haiku 5.5. Each distance is saved the first time, so everyone sees the same number.
+Judging and Claude's route use Claude Opus 5.5 (medium effort), with the API's server-side fallback on if a safety check declines one. A stop's distance, when the judge didn't give one, is a quick guess from Claude Haiku 5.5. Each distance is saved the first time, so everyone sees the same number.
 
 ## D1 tables
 
@@ -70,7 +70,7 @@ Judging and Claude's route use Claude Opus 5.5 (low and medium effort), with the
 | `refs` | Claude's own route for each puzzle. |
 | `players` | `{ games: { <puzzle>: [route, …] } }` for each player id. |
 
-A wrong verdict stays until it's deleted from `links` (or `refs`), for example with `npx wrangler d1 execute tangent --remote --command "DELETE FROM links WHERE key = '…'"`.
+A wrong verdict stays until it's deleted from `links` (or `refs`), for example with `npx wrangler d1 execute tangent --remote --command "DELETE FROM links WHERE key = '…'"`. When the judge's rules change, raise `JUDGE_VERSION` in `worker/store.ts`: links saved under the old version are left alone and every hop is judged again.
 
 ## Notes
 

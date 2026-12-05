@@ -18,7 +18,7 @@ describe("topic ids", () => {
     for (const g of GAMES) expect([g.startId, g.targetId]).toEqual([tid(g.start), tid(g.target)]);
   });
   it("key a link by where it leaves from and what was typed", () => {
-    expect(linkKey("t-shark", "  West Side Story")).toBe("x__t-shark__west-side-story");
+    expect(linkKey("t-shark", "  West Side Story")).toBe("x2__t-shark__west-side-story");
   });
 });
 

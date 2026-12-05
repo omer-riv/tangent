@@ -17,8 +17,12 @@ export const PLAYER_ID = /^[A-Za-z0-9_-]{8,64}$/;
 
 const text = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 
-/** A cached hop's key: the stop it leaves from and what was typed, read loosely. */
-export const linkKey = (from: string, typed: string) => ("x__" + from + "__" + slug(typed)).slice(0, 190);
+/**
+ * A cached hop's key: the stop it leaves from and what was typed, read loosely. The prefix is the
+ * judge's version: raise it when the judge's rules change, so older verdicts are judged again.
+ */
+const JUDGE_VERSION = "x2";
+export const linkKey = (from: string, typed: string) => (JUDGE_VERSION + "__" + from + "__" + slug(typed)).slice(0, 190);
 
 /** Clamp a hop count from Claude to 0..6, or null when it isn't a number. */
 export function clampDist(v: unknown): number | null {

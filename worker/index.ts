@@ -135,10 +135,12 @@ async function judgeHop(req: Request, env: Env) {
     cached = true;
   } else {
     await limit(req, env);
-    const r = await ask(env, judgePrompt(fromName, typed, game), JUDGE_SCHEMA, MODEL, "low");
+    const r = await ask(env, judgePrompt(fromName, typed, game), JUDGE_SCHEMA, MODEL, "medium");
     const name = clean(r.name || typed, 60) || typed;
     const to = tid(name);
-    if (r.ok !== true || !r.fact) return { ok: false, reason: clean(r.reason, 200) || "That link isn't specific enough." };
+    // The judge rates the link before deciding; only a defining or notable one may pass.
+    const strong = r.strength === "defining" || r.strength === "notable";
+    if (r.ok !== true || !strong || !r.fact) return { ok: false, reason: clean(r.reason, 200) || "That link isn't specific enough." };
     if (to === from) return { ok: false, reason: "That's where you already are. Name somewhere new." };
     link = {
       ok: true, from, typed, to, name, fact: clean(r.fact, 400),
