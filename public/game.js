@@ -199,7 +199,7 @@ function spec() {
 
 // Once the map is revealed, every stop and jump learns which routes went through it (so tapping a
 // stop can light those routes end to end), how far along those routes it sits (so the map can lay
-// itself out from the start to the target), and the busiest stops keep their labels.
+// itself out from the start to the target). Busier stops win a label first.
 function markRoutes(s, N, L) {
   const paths = [];
   paths.push({ key: "me", steps: s.steps, won: s.won });
@@ -228,10 +228,6 @@ function markRoutes(s, N, L) {
     const a = along.get(nd.id);
     if (a) nd.depth = a[0] / a[1];
   });
-  const crowd = [...N.values()].filter(nd => nd.kind === "crowd" && nd.rs && nd.rs.size >= 2)
-    .sort((a, b) => b.rs.size - a.rs.size).slice(0, isPhone() ? 6 : 12);
-  crowd.forEach(nd => { nd.major = true; });
-  if (!isPhone()) N.forEach(nd => { if (nd.rs && nd.rs.has("ref")) nd.major = true; });
 }
 
 // Every jump that touches a stop, in and out: yours, Claude's route, and other players' once the
@@ -578,7 +574,7 @@ const E = (() => {
     if (n.kind === "start") return { ...L, color: 0xfff3ea, glow: 0xff9e7a, size: 9, halo: 0.95, core: true, cls: "start" };
     if (n.kind === "target") return { ...L, map: s.won || s.revealed ? tex.disc : tex.ring, color: 0xff6a5c, glow: 0xff6a5c, size: 8, halo: 0.85, core: s.won, cls: "target", pulse: !s.won };
     if (n.kind === "ghost") return { ...L, map: tex.dash, color: 0xeeeaff, glow: 0xffc2a8, size: 6, halo: 0.55, cls: "unseen", pulse: true };
-    if (n.kind === "crowd") return { ...L, color: 0xa9a3d6, glow: 0x7c78a8, size: 4.8, halo: 0.25, cls: "crowd", always: !!n.major };
+    if (n.kind === "crowd") return { ...L, color: 0xa9a3d6, glow: 0x7c78a8, size: 4.8, halo: 0.25, cls: "crowd", always: false };
     const c = heat3(warmthOf(s.dist[n.id]));
     return { ...L, color: c, glow: c, size: 6.5, halo: 0.7, core: true, cls: "explored" };
   }
@@ -658,7 +654,7 @@ const E = (() => {
         map.set(n.id, o); changed = true;
       }
       if (o.kind !== n.kind) changed = true;
-      for (const k of ["crowd", "delay", "label", "parent", "rs", "depth", "major"]) delete o[k];
+      for (const k of ["crowd", "delay", "label", "parent", "rs", "depth"]) delete o[k];
       Object.assign(o, n);
       if (!o.vis) { o.vis = makeVis(o); o.vis.born = time + (o.delay || 0) / 1000; }
       o.look = look(o);
@@ -857,18 +853,29 @@ const E = (() => {
   addEventListener("resize", () => { resize(); layout(); });
   resize();
 
-  // labels: pinned under their orb in screen space, but living in the scene so depth hides them
-  function drawLabels() {
+  // labels: pinned under their orb in screen space, but living in the scene so depth hides them.
+  // The start, the target, your own stops and the stop you're on or pointing at always have one.
+  // Other players' stops get one when they're near the middle of the view (anywhere in it while
+  // their routes are lit), busiest first, as long as it doesn't overlap a label already placed;
+  // each label fades in and out, so they come and go as the map turns and zooms.
+  const PRJ = new V();
+  function drawLabels(dt, R) {
     const s = st();
     const focusId = s.done ? (s.focus !== "results" ? s.focus : null) : s.cur;
     const tanH = 2 * Math.tan(FOV / 2);
+    const cx = (R.x0 + R.x1) / 2, cy = (R.y0 + R.y1) / 2;
+    const reach = lit ? Infinity : 0.36 * Math.min(R.x1 - R.x0, R.y1 - R.y0);
+    const placed = [], cands = [];
+    const fade = 1 - Math.exp(-dt * 7);
     nodes.forEach(n => {
       const v = n.vis, lab = v.lab;
       const isFocus = n.id === focusId && (n.kind !== "crowd" || s.revealed);
       const isHl = n.id === hlId || n.id === hoverId;
-      // While routes are lit, only their stops keep labels
-      const show = S.started && (isFocus || isHl || (lit ? lit.nodes.has(n.id) : n.look.always));
-      if (!show || v.scale < 0.2) { lab.visible = false; return; }
+      v.labWant = 0;
+      if (!S.started || v.scale < 0.2) return;
+      PRJ.copy(n.pos).project(camera);
+      if (PRJ.z > 1) return;
+      const sx = (PRJ.x + 1) / 2 * W, sy = (1 - PRJ.y) / 2 * H;
       const cls = n.look.cls + (isFocus ? " focus" : "") + (isHl && !isFocus ? " hl" : "");
       const text = n.label || "";
       const key = cls + "|" + text;
@@ -876,13 +883,37 @@ const E = (() => {
       const dist = Math.max(1, camera.position.distanceTo(n.pos));
       const pxPerUnit = H / (tanH * dist);
       const k = Math.max(0.72, Math.min(1.2, Math.pow(rig.radius / dist, 0.4)));
-      const hpx = v.lt.h * k, wpx = v.lt.w * k;
-      lab.scale.set(wpx / pxPerUnit, hpx / pxPerUnit, 1);
-      const orbPx = n.look.size * v.scale * pxPerUnit;
-      lab.center.set(0.5, 1 + (orbPx + 3) / hpx);
-      if (lab.material.depthTest === isFocus) { lab.material.depthTest = !isFocus; lab.renderOrder = isFocus ? 10 : 0; lab.material.needsUpdate = true; }
-      lab.material.opacity = isFocus || isHl ? 1 : Math.max(0.88, Math.min(1, 1.7 - dist / (rig.radius * 1.3)));
+      const hpx = v.lt.h * k, wpx = v.lt.w * k, orbPx = n.look.size * v.scale * pxPerUnit;
+      v.lab_ = { pxPerUnit, hpx, wpx, orbPx, isFocus, isHl, dist };
+      const box = { x0: sx - wpx / 2, x1: sx + wpx / 2, y0: sy + orbPx, y1: sy + orbPx + hpx + 3 };
+      if (isFocus || isHl || n.look.always) { v.labWant = 1; placed.push(box); return; }
+      if (lit && !lit.nodes.has(n.id)) return;
+      const off = Math.hypot(sx - cx, sy - cy);
+      if (off > reach || sx < R.x0 || sx > R.x1 || sy < R.y0 || sy > R.y1) return;
+      // busier stops first, then nearer the middle; a label already showing holds its place, so they don't flicker
+      const score = Math.log2(1 + (n.rs ? n.rs.size : 1)) - (reach === Infinity ? 0 : 1.6 * off / reach) + (v.labA > 0.5 ? 0.8 : 0);
+      cands.push({ v, box, score });
+    });
+    cands.sort((a, b) => b.score - a.score);
+    const max = isPhone() ? 5 : 10, pad = 4;
+    let shown = 0;
+    for (const c of cands) {
+      if (shown >= max) break;
+      const b = c.box;
+      if (placed.some(p => b.x0 < p.x1 + pad && b.x1 > p.x0 - pad && b.y0 < p.y1 + pad && b.y1 > p.y0 - pad)) continue;
+      placed.push(b); c.v.labWant = 1; shown++;
+    }
+    nodes.forEach(n => {
+      const v = n.vis, lab = v.lab, m = v.lab_;
+      v.labA = (v.labA || 0) + ((v.labWant || 0) - (v.labA || 0)) * (RM ? 1 : fade);
+      if (!m || v.labA < 0.02) { lab.visible = false; v.lab_ = null; return; }
+      lab.scale.set(m.wpx / m.pxPerUnit, m.hpx / m.pxPerUnit, 1);
+      lab.center.set(0.5, 1 + (m.orbPx + 3) / m.hpx);
+      if (lab.material.depthTest === m.isFocus) { lab.material.depthTest = !m.isFocus; lab.renderOrder = m.isFocus ? 10 : 0; lab.material.needsUpdate = true; }
+      const base = m.isFocus || m.isHl ? 1 : Math.max(0.88, Math.min(1, 1.7 - m.dist / (rig.radius * 1.3)));
+      lab.material.opacity = base * v.labA;
       lab.visible = true;
+      v.lab_ = null;
     });
   }
 
@@ -1054,7 +1085,7 @@ const E = (() => {
     scene.fog.density += (fogGoal - scene.fog.density) * k;
     dust.rotation.y = time * 0.006;
     renderer.render(scene, camera);
-    drawLabels();
+    drawLabels(dt, R);
   }
   requestAnimationFrame(frame);
 
