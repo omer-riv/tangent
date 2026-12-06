@@ -425,7 +425,7 @@ function render() {
   $("goal").innerHTML = `<span class="dot2"></span><span class="from">${esc(GAME.start)}</span> → <b>${esc(GAME.target)}</b> · ${GAME.max} jumps`;
   $("status").innerHTML = statusHTML();
   $("crumbs").innerHTML = crumbsHTML();
-  $("ctrl").innerHTML = `<span class="hint">Drag to turn · scroll to zoom</span><button class="pill" data-puzzles>Puzzles</button><button class="pill" data-view>${s.view === "overview" ? "Follow" : "See all"}</button>`;
+  $("ctrl").innerHTML = `<span class="hint">Drag to turn · right-drag or two fingers to move · scroll to zoom</span><button class="pill" data-puzzles>Puzzles</button><button class="pill" data-view>${s.view === "overview" ? "Follow" : "See all"}</button>`;
   $("splashNo").textContent = "Pick a puzzle";
   $("puzzles").innerHTML = GAMES.map((x, i) => {
     const d = S.d[i], first = x.fact.split(/(?<=\.)\s/)[0];
@@ -699,7 +699,7 @@ const E = (() => {
     for (const [key, v] of [...linkVis.entries()]) if (!keepL.has(key)) { world.remove(v.line); v.line.geometry.dispose(); v.line.material.dispose(); if (v.pulse) { world.remove(v.pulse); v.pulse.material.dispose(); } linkVis.delete(key); }
     if (s.revealed && !facedAxis) { facedAxis = true; rig.thetaGoal = Math.round(rig.thetaGoal / (2 * Math.PI)) * 2 * Math.PI; rig.phiGoal = 1.3; }
     if (!s.revealed) facedAxis = false;
-    if (sp.subject !== subjectId) { subjectId = sp.subject; if (S.started && !s.revealed && subjectId === "ghost") rig.thetaGoal += 0.3; }
+    if (sp.subject !== subjectId) { subjectId = sp.subject; pan.set(0, 0, 0); if (S.started && !s.revealed && subjectId === "ghost") rig.thetaGoal += 0.3; }
     if (changed) alpha = Math.max(alpha, 0.9);
   }
 
@@ -757,7 +757,18 @@ const E = (() => {
 
   // interaction
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  const ptrs = new Map(); let downAt = null, moved = 0, pinch0 = 0;
+  const ptrs = new Map(); let downAt = null, moved = 0, pinch0 = 0, mid0 = null, panning = false;
+  // Moving the point the map turns around: two fingers, a trackpad swipe, or right- or shift-drag
+  const pan = new V(), PR = new V(), PU = new V();
+  function panBy(dx, dy) {
+    const perPx = rig.radius * 2 * Math.tan(FOV / 2) / H;
+    PR.setFromMatrixColumn(camera.matrixWorld, 0); PU.setFromMatrixColumn(camera.matrixWorld, 1);
+    pan.addScaledVector(PR, -dx * perPx).addScaledVector(PU, dy * perPx);
+    if (pan.length() > 1500) pan.setLength(1500);
+    lastInteract = time;
+  }
+  const midOf = () => { const [a, b] = [...ptrs.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  canvas.addEventListener("contextmenu", e => e.preventDefault());
   function hitAt(x, y) {
     const r = canvas.getBoundingClientRect();
     ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
@@ -768,7 +779,8 @@ const E = (() => {
   canvas.addEventListener("pointerdown", e => {
     canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     downAt = { x: e.clientX, y: e.clientY }; moved = 0; lastInteract = time;
-    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); }
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); mid0 = midOf(); }
+    panning = ptrs.size === 1 && (e.button === 2 || e.shiftKey);
     canvas.classList.add("grabbing");
   });
   canvas.addEventListener("pointermove", e => {
@@ -778,25 +790,36 @@ const E = (() => {
     moved += Math.abs(dx) + Math.abs(dy); lastInteract = time;
     if (ptrs.size === 2) {
       const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pinch0) zoomMul = Math.max(0.25, Math.min(4, zoomMul * (pinch0 / d))); pinch0 = d; return;
+      if (pinch0) zoomMul = Math.max(0.25, Math.min(4, zoomMul * (pinch0 / d))); pinch0 = d;
+      const m = midOf(); if (mid0) panBy(m.x - mid0.x, m.y - mid0.y); mid0 = m;
+      return;
     }
+    if (panning) { panBy(dx, dy); return; }
     rig.thetaGoal -= dx * 0.006; rig.phiGoal = Math.max(0.35, Math.min(2.75, rig.phiGoal - dy * 0.005));
   });
   const up = e => {
     ptrs.delete(e.pointerId); canvas.classList.remove("grabbing");
     // Turning the map leaves the card as it is. A tap on a stop opens its card; a tap on empty
     // space folds the card down to its header, to leave the map to look at.
-    if (ptrs.size === 0 && downAt && moved < 7) {
+    if (ptrs.size === 0 && downAt && moved < 7 && e.button !== 2 && !panning) {
       const id = hitAt(e.clientX, e.clientY);
       if (id) focusNode(id);
       else if (S.started && !S.min) { S.min = true; render(); }
     }
-    if (ptrs.size < 2) pinch0 = 0;
+    if (ptrs.size < 2) { pinch0 = 0; mid0 = null; }
+    if (ptrs.size === 0) panning = false;
     downAt = null;
   };
   canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
   canvas.addEventListener("pointerleave", () => { hoverId = null; });
-  canvas.addEventListener("wheel", e => { e.preventDefault(); zoomMul = Math.max(0.25, Math.min(4, zoomMul * (1 + e.deltaY * 0.0012))); lastInteract = time; }, { passive: false });
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault(); lastInteract = time;
+    // A pinch on a trackpad arrives as a wheel with ctrl; a two-finger swipe as a wheel with
+    // sideways or fine-grained steps; a mouse wheel as whole notches, which zoom.
+    const swipe = !e.ctrlKey && e.deltaMode === 0 && (e.deltaX !== 0 || !Number.isInteger(e.deltaY) || Math.abs(e.deltaY) < 50);
+    if (swipe) { panBy(-e.deltaX, -e.deltaY); return; }
+    zoomMul = Math.max(0.25, Math.min(4, zoomMul * (1 + e.deltaY * (e.ctrlKey ? 0.01 : 0.0012))));
+  }, { passive: false });
 
   // framing
   function region() {
@@ -855,16 +878,14 @@ const E = (() => {
 
   // labels: pinned under their orb in screen space, but living in the scene so depth hides them.
   // The start, the target, your own stops and the stop you're on or pointing at always have one.
-  // Other players' stops get one when they're near the middle of the view (anywhere in it while
-  // their routes are lit), busiest first, as long as it doesn't overlap a label already placed;
-  // each label fades in and out, so they come and go as the map turns and zooms.
+  // Other players' stops in view get one nearest the camera first (only those on the lit routes,
+  // while routes are lit), as long as it doesn't overlap a label already placed; each label fades
+  // in and out, so they come and go as the map turns, zooms and moves.
   const PRJ = new V();
   function drawLabels(dt, R) {
     const s = st();
     const focusId = s.done ? (s.focus !== "results" ? s.focus : null) : s.cur;
     const tanH = 2 * Math.tan(FOV / 2);
-    const cx = (R.x0 + R.x1) / 2, cy = (R.y0 + R.y1) / 2;
-    const reach = lit ? Infinity : 0.36 * Math.min(R.x1 - R.x0, R.y1 - R.y0);
     const placed = [], cands = [];
     const fade = 1 - Math.exp(-dt * 7);
     nodes.forEach(n => {
@@ -888,12 +909,12 @@ const E = (() => {
       const box = { x0: sx - wpx / 2, x1: sx + wpx / 2, y0: sy + orbPx, y1: sy + orbPx + hpx + 3 };
       if (isFocus || isHl || n.look.always) { v.labWant = 1; placed.push(box); return; }
       if (lit && !lit.nodes.has(n.id)) return;
-      const off = Math.hypot(sx - cx, sy - cy);
-      if (off > reach || sx < R.x0 || sx > R.x1 || sy < R.y0 || sy > R.y1) return;
-      // busier stops first, then nearer the middle; a label already showing holds its place, so they don't flicker
-      const score = Math.log2(1 + (n.rs ? n.rs.size : 1)) - (reach === Infinity ? 0 : 1.6 * off / reach) + (v.labA > 0.5 ? 0.8 : 0);
-      cands.push({ v, box, score });
+      if (sx < R.x0 || sx > R.x1 || sy < R.y0 || sy > R.y1) return;
+      cands.push({ v, box, dist, w: n.rs ? n.rs.size : 1 });
     });
+    // nearest the camera first, busier stops a little ahead; a label already showing holds its place, so they don't flicker
+    const near = Math.min(...cands.map(c => c.dist)), far = Math.max(...cands.map(c => c.dist)), span = Math.max(1, far - near);
+    cands.forEach(c => { c.score = 3 * (far - c.dist) / span + 0.4 * Math.log2(1 + c.w) + (c.v.labA > 0.5 ? 0.6 : 0); });
     cands.sort((a, b) => b.score - a.score);
     const max = isPhone() ? 5 : 10, pad = 4;
     let shown = 0;
@@ -1001,7 +1022,7 @@ const E = (() => {
     S.d.forEach(dd => dd.nodes.forEach(o => { if (o.vis) { disposeVis(o.vis); o.vis = null; } }));
     dying.forEach(disposeVis); dying = [];
     for (const v of linkVis.values()) { world.remove(v.line); v.line.geometry.dispose(); v.line.material.dispose(); if (v.pulse) { world.remove(v.pulse); v.pulse.material.dispose(); } }
-    linkVis.clear(); nodes = []; links = []; subjectId = null; alpha = 1; zoomMul = 1;
+    linkVis.clear(); nodes = []; links = []; subjectId = null; alpha = 1; zoomMul = 1; pan.set(0, 0, 0);
     fx.length = 0; world.children.slice().forEach(c => world.remove(c));
   }
   function intro(full) {
@@ -1066,7 +1087,7 @@ const E = (() => {
     // camera: turn by itself only on the splash or when exploring the finished map
     const R = region(), g = frameGoal(R);
     const k = 1 - Math.exp(-dt * (time < introUntil ? 1.15 : 3.4));
-    rig.target.lerp(g.center, k);
+    PR.copy(g.center).add(pan); rig.target.lerp(PR, k);
     rig.radius += (g.dist * zoomMul - rig.radius) * k;
     const reading = S.started && !s.revealed && !S.min;
     if (!RM && !reading && !s.revealed && time - lastInteract > 6 && ptrs.size === 0) rig.thetaGoal += dt * (S.started ? 0.05 : 0.09);
